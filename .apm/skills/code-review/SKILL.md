@@ -3,8 +3,9 @@ name: code-review
 description: >
   Systematic code review for backend and frontend services. Use when asked to
   review a PR, audit code quality, check for security vulnerabilities, or
-  evaluate code changes. Covers Go, Python, TypeScript, Java, and frontend
-  frameworks (React, Vue, Angular, Svelte).
+  evaluate code changes. Covers Go, Python, TypeScript/Node, Java, data feeds,
+  mappings, interoperability contracts, regulated data, and frontend frameworks
+  (React, Vue, Angular, Svelte).
 ---
 
 # Code Review
@@ -25,7 +26,7 @@ Activate this skill when the user:
 
 - Identify the PR or set of changed files. If given a PR URL, fetch the diff using `gh pr diff` or the platform's API.
 - Read the PR description, linked issues, and any conversation threads for intent.
-- Determine the languages and frameworks involved (Go, Python, TypeScript, Java, React, Vue, Angular, Svelte) to apply the correct checks.
+- Determine the languages and frameworks involved (Go, Python, server-side TypeScript/Node, Java, data ingestion/mapping, interoperability contracts, regulated data, React, Vue, Angular, Svelte) to apply the correct checks.
 
 ### 2. Read All Changed Files
 
@@ -37,7 +38,7 @@ Activate this skill when the user:
 
 - **Go**: Verify every returned `error` is checked. Look for silently ignored errors (`_ = someFunc()`). Ensure errors are wrapped with context (`fmt.Errorf("doing X: %w", err)`).
 - **Python**: Confirm bare `except:` or `except Exception:` blocks are intentional. Verify exceptions carry meaningful messages.
-- **TypeScript**: Check that async functions have proper try/catch or `.catch()`. Ensure error types are narrowed, not caught as `any`.
+- **TypeScript/Node**: Check that async functions have proper try/catch or `.catch()`. Ensure error types are narrowed, not caught as `any`. Verify rejected promises cannot escape API, worker, job, or CLI boundaries.
 - **Java**: Verify checked exceptions are handled or explicitly declared. Look for empty catch blocks.
 
 ### 4. Check Security
@@ -48,6 +49,28 @@ Activate this skill when the user:
 - Check for path traversal, command injection, and SSRF where user input reaches filesystem, shell, or HTTP calls.
 - Verify authentication and authorization are enforced on new or changed endpoints.
 - Confirm sensitive data (PII, credentials) is not logged.
+
+**Server-side TypeScript/Node:**
+- Verify runtime validation at untrusted boundaries: HTTP body, params, query, headers, env config, queue payloads, webhooks, and external API responses.
+- Verify `process.env` is read through typed config, not scattered through the codebase.
+- Verify outbound HTTP/SDK/database/cache/queue calls have explicit timeout behavior.
+- Verify logs redact tokens, cookies, authorization headers, secrets, raw payloads, and PII.
+- For workers, scheduled jobs, and event handlers, verify idempotency, retry limits, poison message handling, and dead-letter behavior.
+
+**Data platform:**
+- Verify source contract, schema validation, landing/audit trail, reject/quarantine handling, idempotency, retry/DLQ behavior, reconciliation, replay/backfill safety, and operational runbook coverage.
+- Verify mapping changes include golden-file tests and data quality reporting.
+- Confirm raw sensitive payloads are not logged, exposed in reports, or embedded in fixtures.
+
+**Interoperability contracts:**
+- Verify OpenAPI, AsyncAPI, webhook/event, protobuf, GraphQL, SDK, partner API, and file/feed changes preserve backward compatibility or include versioning, deprecation, and consumer migration.
+- Verify provider, consumer, compatibility, webhook/event, or file/feed contract tests cover the changed boundary.
+- Verify representative examples exist for normal, invalid, edge, and historical cases.
+
+**Regulated data:**
+- Verify sensitive fields are classified, minimized, access-controlled, redacted, audited, and covered by retention/deletion expectations.
+- Verify tests, fixtures, examples, docs, prompts, dashboards, reports, and runbooks use synthetic or approved de-identified data.
+- Verify sensitive reads, exports, deletions, permission changes, replay/backfill, and bulk access emit audit events without raw sensitive values.
 
 **Frontend:**
 - Flag `dangerouslySetInnerHTML`, `v-html`, or `[innerHTML]` with user-provided content (XSS vectors).
@@ -109,6 +132,10 @@ For frontend components and pages, verify:
 - Verify edge cases are tested: empty inputs, boundary values, error paths.
 - Check that mocks and stubs are scoped correctly and don't mask real bugs.
 - Look for flaky test patterns: time-dependent assertions, shared mutable state, network calls without mocking.
+- **TypeScript/Node:** Verify tests cover runtime validation, async error paths, timeout/retry behavior, sensitive logging, and worker/job idempotency when those areas are touched.
+- **Data platform:** Verify golden-file mapping tests, schema drift cases, reject/quarantine reason codes, idempotency, replay/backfill dry-run, and reconciliation checks are covered.
+- **Interoperability contracts:** Verify provider/consumer/compatibility tests for changed OpenAPI, AsyncAPI, webhook/event, protobuf, GraphQL, SDK, or file/feed contracts.
+- **Regulated data:** Verify redaction/masking, synthetic/de-identified fixtures, authorization, audit events, and retention/deletion behavior are tested.
 - **Frontend:** Verify component tests assert on user-visible behavior (not internal state), accessibility assertions are included, and loading/error/empty states are tested.
 
 ### 10. Provide Structured Feedback
@@ -141,6 +168,10 @@ End with a summary: total findings by severity, overall assessment (approve, req
 ## See Also
 
 - **`pull-request`** — After addressing review findings, use this skill to create or update the PR with ticket validation and test plan checks.
+- **`typescript-node-standards`** — Detailed review checklist for TypeScript/Node backend services, workers, and jobs.
+- **`data-ingestion`** — Detailed review checklist for data feeds, validation, replay, reconciliation, and runbooks.
+- **`interoperability-contracts`** — Detailed review checklist for external and cross-team contract compatibility.
+- **`regulated-data-handling`** — Detailed review checklist for sensitive data classification, redaction, synthetic data, audit, and retention.
 - **`testing`** — If the review identifies missing test coverage, use this skill to write targeted tests without running the full team workflow.
 - **`team-workflow`** — For structured development that includes review as Phase 4. The team workflow uses the same reviewer agents but adds adversarial prompting and re-routing.
 

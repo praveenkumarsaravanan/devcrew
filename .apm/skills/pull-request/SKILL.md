@@ -166,6 +166,21 @@ Use the following template:
 
 <!-- Summary of test runs if available -->
 
+## Release Evidence
+
+<!-- Required for medium/high-risk work. Summarize or link the release evidence bundle. -->
+
+- Risk: Low / Medium / High
+- Scope/tickets:
+- Tests:
+- Security:
+- IaC/image:
+- Data impact:
+- Contract compatibility:
+- Rollback:
+- Monitoring/runbooks:
+- Approvals/waivers:
+
 ## Checklist
 
 - [ ] Code follows org coding standards
@@ -175,6 +190,7 @@ Use the following template:
 - [ ] Tests cover new/changed logic
 - [ ] Documentation updated (if applicable)
 - [ ] Breaking changes documented (if applicable)
+- [ ] Release evidence included for medium/high-risk work (if applicable)
 ```
 
 ### 8. Validate the Test Plan
@@ -287,6 +303,6 @@ gh pr edit <number> --title "<updated title>"
 
 - **`git-release-tag`** — After the PR is merged, use this skill to tag and publish a new version.
 - **`/release-readiness`** — Before releasing, run this prompt to assess whether the release candidate is production-ready.
+- **`/release-evidence`** — For medium/high-risk work, build or review the evidence bundle before PR/release approval.
 - **`/devops-plan`** — If the change needs deployment strategy updates, run this prompt after merge.
 - **`/monitoring-plan`** — If the change affects SLOs or needs new alerting, run this prompt to design the observability strategy.
-

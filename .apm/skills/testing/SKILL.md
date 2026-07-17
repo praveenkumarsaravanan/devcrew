@@ -27,13 +27,13 @@ Do NOT activate when the user wants the full structured workflow (requirements �
 
 Before writing any test code, discover how the project already tests:
 
-- **Test framework:** Jest, Vitest, pytest, Go testing, JUnit, xUnit, Playwright, Cypress
+- **Test framework:** Jest, Vitest, Node test runner, pytest, Go testing, JUnit, xUnit, Playwright, Cypress
 - **File location:** `__tests__/`, `*.test.ts`, `*.spec.ts`, `test_*.py`, `*_test.go`, `src/test/java/`
 - **Naming patterns:** match file names, describe/it blocks, Test function names
 - **Import style:** relative vs. absolute, barrel imports, test utilities
 - **Setup/teardown:** beforeEach, fixtures, Testcontainers, Docker Compose, factory patterns
 - **Assertion library:** expect, assert, should, custom matchers
-- **Mock framework:** Jest mocks, unittest.mock, gomock, Mockito, WireMock, nock, msw
+- **Mock framework:** Jest/Vitest mocks, unittest.mock, gomock, Mockito, WireMock, nock, MSW
 
 Follow the project's conventions exactly. Your tests should look like they were written by the same team.
 
@@ -88,6 +88,15 @@ it works
 **Contract tests:**
 - Validate API response schemas against OpenAPI specs or shared type definitions
 - Verify error response format matches the standard error envelope
+- For external or cross-team contracts, add provider, consumer, and compatibility tests against OpenAPI, AsyncAPI, protobuf, GraphQL, webhook/event, or file/feed schemas.
+- Verify additive changes are optional and old consumers can ignore them. Verify breaking changes have a new version or compatibility path.
+
+**TypeScript/Node backend tests:**
+- Test runtime schemas for HTTP body, params, query, env config, queue payloads, and external API responses.
+- Test async error handling, structured error mapping, outbound timeouts, and retry decisions.
+- Test worker and event-handler idempotency: duplicate delivery, retry exhaustion, poison messages, and dead-letter behavior.
+- Test scheduled jobs for empty input, partial failure, checkpoint/resume, and overlap prevention.
+- Use fake timers or injectable clocks instead of sleeps for timeout, retry, and schedule behavior.
 
 #### Frontend Tests
 
@@ -106,6 +115,41 @@ it works
 - Use the project's E2E framework (Playwright, Cypress)
 - Test complete user flows (login → navigate → perform action → verify result)
 - Use page objects or equivalent abstractions if the project has them
+
+#### Infrastructure And Image Checks
+
+When the target is IaC or image-build work:
+
+- Verify format/validate commands are available for the tool: Terraform/OpenTofu, CDK synth/diff, CloudFormation change set, Pulumi preview, Helm template, or Kubernetes dry run.
+- Verify IaC security scanning is configured when available: Checkov, Trivy config, tfsec, Terrascan, cdk-nag, kube-score, or project equivalent.
+- Verify plan/diff/change-set output is reviewed before apply/deploy.
+- Verify image or AMI scanning is configured before promotion.
+- Verify rollback/forward-fix evidence is present for production infrastructure changes.
+- Do not run destructive apply/deploy commands from the testing skill.
+
+#### Data Platform Tests
+
+When the target is ingestion, mapping, replay, or feed operations:
+
+- Add golden-file tests for representative source-to-target mappings.
+- Cover happy path, missing required fields, unknown enums, invalid dates, duplicate records, historical schemas, and schema drift.
+- Verify reject/quarantine reason codes and counts.
+- Verify idempotency for duplicate files, events, records, and replay.
+- Verify retry/DLQ behavior for retryable and non-retryable failures.
+- Verify reconciliation and data quality report metrics.
+- Use sanitized fixtures. Do not use raw production or sensitive payloads.
+
+#### Contract And Regulated Data Tests
+
+When the target changes interoperability contracts or sensitive data handling:
+
+- Add contract diff or schema compatibility tests for OpenAPI, AsyncAPI, webhook/event schemas, protobuf, GraphQL, SDK types, or file/feed layouts.
+- Verify provider outputs and consumer inputs match documented schemas, examples, auth/signing behavior, idempotency keys, retry semantics, and error formats.
+- Cover duplicate webhook/event delivery, replay, historical versions, deprecated versions, invalid payloads, and consumer-safe optional additions where relevant.
+- Use synthetic or approved de-identified fixtures. Never use raw production sensitive data.
+- Test redaction/masking for logs, errors, traces, dashboards, reports, examples, and quality outputs.
+- Test audit events for sensitive reads, exports, mutations, deletion, permission changes, replay/backfill, and bulk access.
+- Test authorization for sensitive reads, exports, admin overrides, and operational tooling.
 
 ### 5. Build Test Utilities
 
@@ -174,5 +218,12 @@ Every test must:
 ## See Also
 
 - **`code-review`** — If a review flagged missing tests, this skill helps you write them. After writing tests, re-run the review to verify the gaps are closed.
+- **`typescript-node-standards`** — For Node-specific tests covering runtime validation, async boundaries, outbound calls, workers, and scheduled jobs.
+- **`infrastructure-as-code`** — For IaC validation, scan, plan evidence, and drift-detection expectations.
+- **`image-build`** — For image/AMI scanning, artifact promotion, and baked-secret checks.
+- **`data-mapping-validation`** — For golden-file mapping tests, schema drift cases, and data quality checks.
+- **`data-ingestion`** — For idempotency, replay/backfill, retry/DLQ, and reconciliation tests.
+- **`interoperability-contracts`** — For provider, consumer, compatibility, webhook/event, and file/feed contract tests.
+- **`regulated-data-handling`** — For synthetic fixtures, redaction, audit, authorization, and retention tests.
 - **`team-workflow`** — For structured development that includes testing as Phase 5. The team workflow uses the `qa-lead` agent to design the test strategy and the `test-engineer` agent to implement it.
 - **`commit-message`** — After writing tests, use this skill to commit with the correct message format (e.g., `test(scope): TICKET, add unit tests for user service`).

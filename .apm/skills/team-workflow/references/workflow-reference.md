@@ -1,4 +1,4 @@
-# Team Workflow Reference
+# DevCrew Engineering Flow Reference
 
 ## Re-Routing Rules
 
@@ -43,11 +43,11 @@ At the final summary, produce a traceability matrix:
 At the end of the full workflow (or when the user stops early), produce a summary:
 
 ```
-## Team Workflow Summary
+## DevCrew Engineering Flow Summary
 
 | Phase | Status | Execution | Key Decision / Output |
 |---|---|---|---|
-| 0. Discipline Detection | Completed | Inline | Discipline: [backend/frontend/fullstack] |
+| 0. Detection + Sizing | Completed | Inline | Discipline: [backend/frontend/fullstack], size: [size], risk: [risk], council depth: [depth] |
 | 1. Requirements | Completed | Inline | X requirements defined, Y edge cases identified |
 | 2. Architecture | Completed | Subagent | [Approach chosen] with [key trade-off] |
 | 3. Implementation | Completed | Subagent | X files changed, Y new files created |

@@ -1,9 +1,9 @@
 ---
 name: api-design
 description: >
-  REST and gRPC API design guidance for backend services. Use when designing new
-  endpoints, reviewing API contracts, creating OpenAPI specs, or evaluating API
-  versioning strategies.
+  REST, gRPC, and API contract design guidance for backend services. Use when
+  designing new endpoints, reviewing API contracts, creating OpenAPI specs, or
+  evaluating API versioning strategies.
 ---
 
 # API Design
@@ -15,8 +15,10 @@ Activate this skill when the user:
 - Is designing a new REST or gRPC endpoint
 - Asks for API contract review or feedback on endpoint design
 - Needs to create or update an OpenAPI / Swagger specification
+- Needs to coordinate an AsyncAPI, webhook, event, protobuf, or external contract that also requires compatibility review
 - Wants guidance on API versioning, pagination, or error format
 - Is modeling resources and choosing HTTP methods or gRPC service definitions
+- Is building or reviewing **FHIR** resources, profiles, or clinical REST APIs — activate `fhir-health-interop` (FHIR rules take precedence over generic REST guidance)
 
 ## Workflow
 
@@ -25,6 +27,7 @@ Activate this skill when the user:
 - Ask what resource(s) the API will expose and what operations callers need.
 - Identify the consumers: is this a public API, internal microservice boundary, or BFF (backend-for-frontend)?
 - Determine the transport: REST (HTTP/JSON), gRPC (protobuf), or both.
+- If the API is public, partner-facing, cross-team, event-driven, webhook-based, or contract-sensitive, activate `interoperability-contracts` for compatibility, consumer migration, and contract-test guidance.
 
 ### 2. Define the Resource Model
 
@@ -175,6 +178,13 @@ When designing gRPC APIs:
 - Define reusable components for common schemas (pagination, error response, standard headers).
 - Validate the spec with a linter (e.g., Spectral, `redocly lint`).
 
+### 11. Review Contract And Data Sensitivity
+
+- For OpenAPI, AsyncAPI, webhook, event, gRPC/protobuf, GraphQL, file/feed, SDK, public, partner, or cross-team contracts, activate `interoperability-contracts`.
+- Treat removed fields, changed types, changed requiredness, changed auth, changed error semantics, or changed retry behavior as breaking unless proven otherwise.
+- Require provider/consumer/compatibility contract tests for changed external or cross-team contracts.
+- If the API carries sensitive fields, activate `regulated-data-handling` and document classification, redaction, synthetic examples, audit events, and retention expectations.
+
 ## Guardrails
 
 - **Always use plural nouns for resource collections.** `/user` is wrong; `/users` is correct.
@@ -183,11 +193,15 @@ When designing gRPC APIs:
 - **Include request IDs.** Every response must include a `requestId` for tracing.
 - **Do not expose internal identifiers.** Use external-facing IDs (prefixed UUIDs, slugs) instead of auto-increment database IDs.
 - **Validate at the boundary.** Never trust input from clients — validate in the handler before business logic.
+- **Preserve contract compatibility.** Breaking external or cross-team API changes require versioning, deprecation, consumer migration, and contract tests.
+- **Classify sensitive fields.** API contracts carrying sensitive data must include redaction, synthetic examples, audit, and retention expectations.
 - **Be consistent.** Field naming, error format, pagination style, and envelope structure must be uniform across all endpoints.
 
 ## See Also
 
 - **`team-workflow`** — When ready to implement the API, the team workflow handles the full build lifecycle (requirements through testing). The architect phase (Phase 2) consumes the API design produced here.
+- **`interoperability-contracts`** — Use for external, partner, cross-team, AsyncAPI, webhook, event, file/feed, protobuf, GraphQL, or SDK contract compatibility.
+- **`regulated-data-handling`** — Use when API contracts carry sensitive or regulated fields.
 - **`code-review`** — After implementation, this skill reviews the code against quality, security, and API design standards.
 - **`documentation`** — Use this skill to write user-facing API documentation or an OpenAPI reference guide.
 

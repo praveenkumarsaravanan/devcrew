@@ -277,14 +277,16 @@ Hooks are JSON configuration files that trigger agent actions on specific events
 
 ### Available Hook Events
 
-| Event | Fires when |
-|---|---|
-| `afterFileEdit` | A file matching the pattern is edited |
-| `preToolUse` | Before a tool is executed (can block the action) |
+| Event | Fires when | Cursor | Codex |
+|---|---|---|---|
+| `afterFileEdit` | A file matching the pattern is edited | Yes (prompt) | No¹ |
+| `preToolUse` | Before a tool is executed (can block the action) | Yes (prompt) | No¹ |
+
+¹ Codex uses PascalCase command hooks (`PreToolUse`) with `type: "command"`, not prompt hooks. DevCrew deploys Codex hooks via `scripts/setup-codex-hooks.sh` after `apm install --target codex`. Run `apm run postinstall` to apply both Cursor prompts and Codex hooks.
 
 ### Writing Guidelines
 
-- Each hook must have a `name`, `type`, and `prompt`.
+- Each hook must have a `name`, `type`, and `prompt` (Cursor/Claude prompt hooks).
 - Use `matchers` to scope hooks narrowly. Broad patterns (e.g., `.*`) waste tokens on irrelevant files.
 - Use `preToolUse` hooks sparingly — they add latency to every matching tool call.
 - Keep prompts concise. The hook prompt loads into context on every trigger.

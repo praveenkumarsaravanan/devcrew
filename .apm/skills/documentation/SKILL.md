@@ -137,6 +137,7 @@ When editing an existing document rather than creating one from scratch:
 - **`/adr`** — Use this prompt to create architecture decision records in Nygard format.
 - **`apm-authoring`** — When writing or modifying APM artifacts (skills, agents, prompts), this skill covers the spec constraints and validation.
 - **`pull-request`** — After documentation changes are ready, use this skill to create the PR.
+- **[Documentation layering](../../docs/documentation-layering.md)** — DevCrew repo: which file owns catalog, topic guides, and agent source (write once, link often).
 
 ## References
 

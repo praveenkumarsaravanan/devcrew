@@ -91,7 +91,10 @@ Based on the stack detected in Step 1, use the appropriate starter reference to 
 | React + TypeScript | `react-ts-starter.md` | `package.json`, Vite/Next.js config, component structure, test setup |
 | Go | `go-starter.md` | `go.mod`, `cmd/` + `internal/` structure, Makefile |
 | Python + FastAPI | `python-fastapi-starter.md` | `pyproject.toml`, app structure, pytest setup |
-| Node.js + Express | `node-express-starter.md` | `package.json`, Express/NestJS structure, test setup |
+| TypeScript + Node.js | `typescript-node-starter.md` | `package.json`, HTTP/worker/job structure, runtime validation, test setup |
+| AWS Serverless | `aws-serverless-starter.md` | Lambda/API/EventBridge/SQS/SNS structure, IAM, DLQs, CloudWatch, KMS, tags |
+| Terraform/OpenTofu + AWS | `terraform-aws-starter.md` | Remote state, locking, env layout, scan/plan pipeline, least-privilege checklist |
+| Data ingestion pipeline | `data-ingestion-starter.md` | Source contract, landing/quarantine, mapping, golden tests, replay, reconciliation, runbook |
 
 If the user's stack doesn't match any reference, scaffold a minimal structure (README, .gitignore, apm.yml) and let them build from there.
 
@@ -110,7 +113,7 @@ Use the `documentation` skill to generate a starter `README.md` with:
 - Project name and description
 - Stack and prerequisites
 - Getting started (install, run, test)
-- Development workflow (briefly mentioning DevCrew's team-workflow)
+- Development workflow (briefly mentioning DevCrew Engineering Flow)
 - Links to the project's `.project-context.md` and `.memory.md`
 
 ### Step 9: Present Summary
@@ -129,7 +132,7 @@ Project scaffolded:
 Next steps:
 1. Review the generated files
 2. Run `git add . && git commit -m "feat: initial project scaffold"`
-3. Start building with team-workflow — just describe your first task
+3. Start building with `/engineering-flow` -- just describe your first task
 ```
 
 ## Guardrails
@@ -146,7 +149,10 @@ Next steps:
 - [React TypeScript Starter](references/react-ts-starter.md)
 - [Go Starter](references/go-starter.md)
 - [Python FastAPI Starter](references/python-fastapi-starter.md)
-- [Node.js Express Starter](references/node-express-starter.md)
+- [TypeScript Node Starter](references/typescript-node-starter.md)
+- [AWS Serverless Starter](references/aws-serverless-starter.md)
+- [Terraform AWS Starter](references/terraform-aws-starter.md)
+- [Data Ingestion Starter](references/data-ingestion-starter.md)
 
 ## See Also
 

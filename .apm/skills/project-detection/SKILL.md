@@ -2,8 +2,9 @@
 name: project-detection
 description: >
   Inspects the current workspace to classify the project as backend, frontend,
-  fullstack, or infrastructure, and detects platform configuration (task tracker,
-  execution mode, git platform). Supports ask-once persistence via .project-context.md.
+  fullstack, infrastructure, or data platform, detects AWS, interoperability
+  contract, and regulated-data signals, and detects platform configuration
+  (task tracker, execution mode, git platform). Supports ask-once persistence via .project-context.md.
   Other skills and agents reference this to scope their behavior to the correct discipline.
 ---
 
@@ -52,15 +53,23 @@ Look for these markers at the project root (or one level deep):
 | `Cargo.toml`                                                                   | Backend (Rust)                        |
 | `*.csproj`, `*.sln` with ASP.NET references                                    | Backend (C#/.NET)                     |
 | `application.yml`, `application.properties`                                    | Backend (Spring Boot)                 |
-| `Dockerfile`, `docker-compose.yml` without frontend service                    | Backend or Infrastructure             |
-| `next.config.js`, `next.config.mjs`, `next.config.ts`                          | Fullstack (Next.js)                   |
+| `Dockerfile`, `Containerfile`, `docker-compose.yml` without frontend service   | Backend, Infrastructure, or Image Build |
+| `next.config.js`, `next.config.mjs`, `next.config.ts`                          | Fullstack (Next.js, Node backend)     |
 | `nuxt.config.ts`                                                               | Fullstack (Nuxt)                      |
 | `angular.json`                                                                 | Frontend (Angular)                    |
 | `vite.config.ts`, `vite.config.js` without server framework                    | Frontend                              |
 | `svelte.config.js`                                                             | Frontend (SvelteKit may be fullstack) |
 | `package.json`                                                                 | Inspect further (Step 3)              |
-| `terraform/`, `*.tf`, `pulumi/`, `cdk.json`                                    | Infrastructure                        |
+| `terraform/`, `*.tf`, `*.tfvars`, `*.hcl`, `pulumi/`, `cdk.json`               | Infrastructure as Code (inspect cloud provider) |
+| `serverless.yml`, `serverless.ts`, `template.yaml`, `samconfig.toml`           | Infrastructure or Backend (AWS serverless) |
+| `cdk.context.json`, `lib/*stack.ts`, `stacks/`, `constructs/`                  | Infrastructure or Backend (AWS CDK)   |
+| `packer/`, `*.pkr.hcl`, `packer.json`                                          | Image Build (AMI)                     |
 | `helm/`, `Chart.yaml`, `kustomization.yaml`                                    | Infrastructure                        |
+| `schemas/`, `samples/`, `mappings/`, `data-quality/`, `runbooks/feeds/`        | Data Platform                         |
+| `openapi.yml`, `openapi.yaml`, `openapi.json`, `asyncapi.yml`, `asyncapi.yaml`, `*.proto`, `graphql.schema.*` | Interoperability Contract signal |
+| `contracts/`, `webhooks/`, `events/`, `partner-api/`                           | Interoperability Contract signal      |
+| `fhir/`, `input/fsh/`, `*.fsh`, `simplifier.json`, `ig.ini`                  | FHIR / HL7 Implementation Guide signal |
+| `package.fhir.json`, `fhir-settings.json`                                      | FHIR NPM / IG tooling signal          |
 
 
 ### Step 3: Inspect `package.json` Dependencies
@@ -71,9 +80,14 @@ If a `package.json` exists, read its `dependencies` and `devDependencies`:
 | Dependency pattern                                             | Indicates                |
 | -------------------------------------------------------------- | ------------------------ |
 | `react`, `react-dom`, `vue`, `@angular/core`, `svelte`         | Frontend                 |
-| `express`, `fastify`, `koa`, `hapi`, `nestjs`, `@nestjs/*`     | Backend (Node.js)        |
+| `express`, `fastify`, `koa`, `hapi`, `@hapi/hapi`, `nestjs`, `@nestjs/*` | Backend (Node.js) |
 | `next`, `nuxt`, `remix`, `@remix-run/*`                        | Fullstack                |
-| `prisma`, `typeorm`, `sequelize`, `knex`, `drizzle-orm`        | Backend (database layer) |
+| `prisma`, `typeorm`, `sequelize`, `knex`, `drizzle-orm`        | Backend (database layer; inspect surrounding stack) |
+| `bullmq`, `agenda`, `bee-queue`, `amqplib`, `kafkajs`          | Backend (Node.js worker or queue consumer) |
+| `@apache-arrow/*`, `parquetjs`, `csv-parse`, `fast-csv`, `ajv` | Data ingestion or validation |
+| `@asyncapi/*`, `openapi-types`, `swagger-jsdoc`, `protobufjs`, `@bufbuild/*`, `graphql` | API or interoperability contracts |
+| `fhir`, `@types/fhir`, `fhir-kit-client`, `node-fhir-server-core`, `@bonfhir/core`, `hapi-fhir` | FHIR / HL7 health interoperability |
+| `aws-sdk`, `@aws-sdk/*`, `aws-cdk-lib`, `constructs`, `serverless` | AWS application or infrastructure |
 | `tailwindcss`, `sass`, `styled-components`, `@emotion/*`       | Frontend (styling)       |
 | `webpack`, `vite`, `esbuild`, `rollup` (alone, no server deps) | Frontend (build tooling) |
 
@@ -87,10 +101,17 @@ If both frontend and backend dependencies are present, classify as **fullstack**
 | ----------------------------------------------------------------------- | ------------------ |
 | `src/controllers/`, `src/services/`, `src/repositories/`, `src/models/` | Backend            |
 | `src/routes/` with handler files (not page files)                       | Backend            |
+| `src/workers/`, `src/jobs/`, `src/queues/`, `src/consumers/`             | Backend            |
 | `src/components/`, `src/pages/`, `src/views/`, `src/layouts/`           | Frontend           |
 | `src/hooks/` with React/Vue hooks                                       | Frontend           |
 | `public/`, `static/`, `assets/` with HTML/CSS/images                    | Frontend           |
 | `migrations/`, `seeds/`, `db/`                                          | Backend (database) |
+| `infra/`, `infrastructure/`, `cdk/`, `serverless/`, `.aws/`              | Infrastructure or AWS platform |
+| `images/`, `packer/`, `docker/`, `containers/`                            | Image Build or Infrastructure |
+| `data/`, `feeds/`, `pipelines/`, `ingestion/`, `mapping/`, `mappings/`, `reconciliation/`, `replay/`, `backfill/`, `schemas/`, `samples/` | Data Platform |
+| `contracts/`, `webhooks/`, `events/`, `protobuf/`, `proto/`, `openapi/`, `asyncapi/`, `schemas/partner/` | Interoperability Contract signal |
+| `fhir/`, `profiles/`, `terminology/`, `capabilitystatement/`, `structuredefinition/`, `.fhir/` | FHIR / HL7 signal |
+| `privacy/`, `regulated/`, `compliance/`, `pii/`, `phi/`, `payments/`, `billing/`, `sensitive/` | Regulated Data signal |
 | `cmd/`, `internal/`, `pkg/`                                             | Backend (Go)       |
 | `src/main/java/`, `src/main/resources/`                                 | Backend (Java)     |
 | Both backend and frontend patterns                                      | Fullstack          |
@@ -160,10 +181,12 @@ Store as: `git-platform: github | ghe | gitlab | bitbucket | azure-repos`
 Report the classification using this format:
 
 ```
-**Project type:** Backend | Frontend | Fullstack | Infrastructure | Unknown
+**Project type:** Backend | Frontend | Fullstack | Infrastructure | Data Platform | Unknown
 **Confidence:** High | Medium | Low
 **Evidence:** [List the 2-3 strongest signals that led to this classification]
 **Frameworks detected:** [e.g., Spring Boot 3.x, PostgreSQL, Redis]
+**Stack standards:** [e.g., java-standards, typescript-node-standards, react-standards, aws-application-development, infrastructure-as-code, image-build, data-ingestion, data-mapping-validation, interoperability-contracts, regulated-data-handling, or none]
+**Platform signals:** [e.g., AWS Lambda/SQS/S3/CDK/Terraform, data feed/mapping/replay, contract/webhook/schema, regulated data, or none]
 ```
 
 **Platform configuration:**
@@ -188,10 +211,11 @@ After classification, recommend the appropriate workflow:
 
 | Classification | Recommended workflow                                                                        |
 | -------------- | ------------------------------------------------------------------------------------------- |
-| Backend        | `team-workflow` (discipline: backend)                                                       |
-| Frontend       | `team-workflow` (discipline: frontend)                                                      |
-| Fullstack      | `team-workflow` (discipline: fullstack) — ask the user which layer the current task targets |
-| Infrastructure | No team workflow — use `devops-engineer` and `sre` agents directly                          |
+| Backend        | `team-workflow` (discipline: backend); activate stack standards such as `java-standards` or `typescript-node-standards` when detected |
+| Frontend       | `team-workflow` (discipline: frontend); activate `react-standards` when React is detected |
+| Fullstack      | `team-workflow` (discipline: fullstack); ask the user which layer the current task targets and activate the relevant stack standards |
+| Infrastructure | Use `devops-engineer`, `infrastructure-as-code`, `image-build` when images are involved, `sre`, and `aws-application-development` when AWS signals are present |
+| Data Platform  | Use `team-workflow` for implementation; activate `data-ingestion`, `data-mapping-validation`, `operational-feed-runbook`, and `data-platform-reviewer` as applicable |
 | Unknown        | Ask the user to clarify before proceeding                                                   |
 
 
@@ -204,6 +228,12 @@ After classification, the platform values are used by downstream skills:
 | `tracker` | `/spec-to-issues` to create tasks in the correct system |
 | `execution` | `team-workflow` Phase 3 to select the implementation strategy |
 | `git-platform` | `project-bootstrap` and `pull-request` for platform-specific operations |
+| AWS platform signals | `aws-application-development`, `/aws-architecture-review`, `/devops-plan`, and `/monitoring-plan` |
+| IaC/image signals | `infrastructure-as-code`, `image-build`, `/iac-review`, `/devops-plan`, and `/release-readiness` |
+| Data feed/mapping signals | `data-ingestion`, `data-mapping-validation`, `operational-feed-runbook`, `/data-ingestion-design`, `/mapping-review`, `/feed-runbook`, and `/data-quality-plan` |
+| Contract signals | `interoperability-contracts`, `/contract-review`, `api-design`, `testing`, and `interoperability-reviewer` |
+| FHIR / HL7 signals | `fhir-health-interop`, `/fhir-review`, `interoperability-contracts`, `regulated-data-handling`, and `interoperability-reviewer` |
+| Regulated data signals | `regulated-data-handling`, `regulated-data-baseline`, `security-baseline`, `testing`, and `regulated-data-reviewer` |
 
 
 ## Guardrails
@@ -219,7 +249,14 @@ After classification, the platform values are used by downstream skills:
 ## See Also
 
 - **`team-workflow`** — After detection, this is the primary workflow that uses the classification to dispatch the correct agents and checklists.
+- **`typescript-node-standards`** — Use when the backend layer is Node.js, including API routes, workers, jobs, and queue consumers.
+- **`aws-application-development`** — Use when AWS services, IaC, CDK, serverless config, or AWS SDK usage is detected.
+- **`infrastructure-as-code`** — Use when Terraform/OpenTofu, CDK, CloudFormation, Pulumi, SAM, Helm, or Kubernetes manifests are detected.
+- **`image-build`** — Use when Dockerfiles, Containerfiles, Packer templates, AMIs, or image pipelines are detected.
+- **`data-ingestion`** — Use when feeds, pipelines, schemas, mappings, reconciliation, replay, or backfill signals are detected.
+- **`interoperability-contracts`** — Use when OpenAPI, AsyncAPI, webhooks, events, protobuf, GraphQL, SDK, partner, or file/feed contract signals are detected.
+- **`fhir-health-interop`** — Use when FHIR, HL7 Implementation Guides, StructureDefinitions, SMART on FHIR, **CRD / DTR / PAS**, or `.fhir/ai-bundles` signals are detected. CRD/DTR/PAS work maps to the Da Vinci stack in `fhir-health-interop` (R4 + US Core STU9 + HRex + workflow IGs).
+- **`regulated-data-handling`** — Use when sensitive fields, regulated data, synthetic/de-identified fixtures, audit, redaction, retention, or privacy signals are detected.
 - **`code-review`** — For standalone reviews, the classification determines whether to apply backend checks, frontend checks, or both.
 - **`memory-management`** — After detection completes, this skill persists the results to `.project-context.md` so future runs skip detection.
 - **`spec-templates`** — Uses the discipline classification to select the appropriate spec template.
-

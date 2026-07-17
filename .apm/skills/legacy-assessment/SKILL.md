@@ -31,7 +31,7 @@ Run `project-detection` to determine:
 
 ### Step 2: Assess Current State
 
-Scan the codebase across six dimensions. For each, assign a maturity level (None / Basic / Moderate / Strong):
+Scan the codebase across eight dimensions. For each, assign a maturity level (None / Basic / Moderate / Strong):
 
 | Dimension | What to check | Signals |
 |-----------|--------------|---------|
@@ -39,6 +39,8 @@ Scan the codebase across six dimensions. For each, assign a maturity level (None
 | **Linting & formatting** | Linter configured? Formatter configured? Pre-commit hooks? | `.eslintrc`, `.prettierrc`, `checkstyle.xml`, `.pre-commit-config.yaml` |
 | **Security posture** | Secret scanning? Dependency audit? SAST tools? | `.gitleaks.toml`, `npm audit`, Snyk/Dependabot config, OWASP checks |
 | **CI/CD pipeline** | Build pipeline exists? Automated tests in CI? Deployment automation? | `.github/workflows/`, `Jenkinsfile`, `.gitlab-ci.yml`, `Dockerfile` |
+| **Infrastructure as Code** | IaC present? Remote state/locking? Plan review? Drift detection? | `*.tf`, `cdk.json`, CloudFormation, Pulumi, Helm, backend config |
+| **Image build safety** | Images/AMIs built reproducibly? Scanned? Secrets avoided? | `Dockerfile`, `Containerfile`, Packer templates, image scan steps |
 | **Documentation** | README exists? API docs? Architecture docs? | `README.md`, `docs/`, OpenAPI specs, ADRs |
 | **Standards compliance** | Coding standards defined? Consistent patterns? | Style guides, `.editorconfig`, consistent naming, architecture patterns |
 
@@ -55,6 +57,8 @@ For each dimension, compare the current state against DevCrew's target state:
 | Linting | [maturity] — [details] | Strong — ESLint/Checkstyle + Prettier + pre-commit | [gap description] | [High/Medium/Low] |
 | Security | [maturity] — [details] | Strong — secret scanning + dependency audit + SAST | [gap description] | [High/Medium/Low] |
 | CI/CD | [maturity] — [details] | Strong — automated build, test, deploy pipeline | [gap description] | [High/Medium/Low] |
+| Infrastructure as Code | [maturity] — [details] | Strong — remote state/locking, plan review, drift detection, no secrets in state | [gap description] | [High/Medium/Low] |
+| Image build safety | [maturity] — [details] | Strong — scanned immutable artifacts, no baked secrets, promotion evidence | [gap description] | [High/Medium/Low] |
 | Documentation | [maturity] — [details] | Moderate — README + API docs + key ADRs | [gap description] | [High/Medium/Low] |
 | Standards | [maturity] — [details] | Strong — coding-standards + security-baseline enforced | [gap description] | [High/Medium/Low] |
 ```
@@ -64,7 +68,7 @@ For each dimension, compare the current state against DevCrew's target state:
 Use the `migration-phases.md` reference to produce a phased adoption roadmap:
 
 - **M0 — Wire In (Day 1):** Install DevCrew via APM, run `/constitution`, enable `migration-standards` instruction
-- **M1 — Safety Net (Week 1-2):** Add linting, secret scanning, basic CI pipeline, initial test coverage for critical paths
+- **M1 — Safety Net (Week 1-2):** Add linting, secret scanning, basic CI pipeline, initial test coverage for critical paths, and IaC/image scan gates if infrastructure is present
 - **M2 — Standards Adoption (Week 3-6):** Enforce coding-standards on new code, increase test coverage, add documentation for key flows
 - **M3 — Steady State (Ongoing):** Disable `migration-standards`, enable full `coding-standards`, all new work goes through `team-workflow`
 
