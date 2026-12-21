@@ -16,7 +16,7 @@ Codex receives skills, agents, hooks, MCP, and compiled instructions (`AGENTS.md
 
 **Authoritative catalog:** [docs/devcrew-index.md](docs/devcrew-index.md)
 
-**Topic guides:** [Engineering Flow](docs/engineering-flow.md) · [Triage](docs/triage.md) · [FHIR / HL7](docs/fhir-health-interop.md) · [Data platform](docs/data-platform-workflow.md) · [Node + AWS](docs/typescript-node-aws-workflow.md)
+**Topic guides:** [Engineering Flow](docs/engineering-flow.md) · [Triage](docs/triage.md) · [PR review](docs/pr-review.md) · [FHIR / HL7](docs/fhir-health-interop.md) · [Data platform](docs/data-platform-workflow.md) · [Node + AWS](docs/typescript-node-aws-workflow.md)
 
 Do not duplicate the full primitive list in other files — see [documentation layering](docs/documentation-layering.md).
 
@@ -129,6 +129,7 @@ apm install
 - [DevCrew Index](docs/devcrew-index.md) — executive summary and full primitive catalog
 - [Engineering Flow](docs/engineering-flow.md) — workflow phases and routing
 - [Triage](docs/triage.md) — production hypothesis vs incident response vs debugging
+- [PR review](docs/pr-review.md) — `pr-review` vs `code-review` vs Engineering Flow Phase 4
 - [FHIR / HL7](docs/fhir-health-interop.md) — build vs review, IG bundle setup
 - [Council Model](docs/council-model.md) — planning-only council reviews
 - [Eval Suite](evals/README.md) — behavioral regression tests

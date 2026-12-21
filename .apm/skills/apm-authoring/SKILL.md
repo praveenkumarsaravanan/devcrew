@@ -67,6 +67,16 @@ description: >
 | `description` | Yes | 1–1024 chars. Include functionality AND trigger keywords. |
 | `license` | No | License name or reference to a bundled file |
 | `compatibility` | No | Environment requirements, max 500 chars |
+| `metadata` | No | Map of string keys to string values for properties the spec does not define |
+
+**Version stamp rule.** A skill that stamps its output with the package version (for example `pr-review`) carries it as `metadata.version`:
+
+```yaml
+metadata:
+  version: "1.2.3"
+```
+
+It must equal `version` in `apm.yml`. `validate.sh` fails when the two differ, and the release script (`git-release-tag`) updates both together. Do not edit it by hand between releases, and do not add `metadata.version` to a skill that does not stamp its output.
 
 #### 3. Write the Body
 

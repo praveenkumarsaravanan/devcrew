@@ -8,6 +8,7 @@ How `pr-review` reads and writes pull requests on each git host. Pick the sectio
 - Tool, flag and endpoint names change between versions. If a command below is rejected, check `--help` or the host's API reference; do not guess a different name and retry blindly.
 - Tokens live in the CLI's own login store or in environment variables. Never write one into a file, a note or a comment (R10).
 - Long comment bodies go through a file (`--body-file`, `--data @file`), not an inline shell string.
+- Keep the id or link the host returns when a comment is posted and store it in the review record as `posted_ref`. To correct what you posted, update that comment ("Update a comment" in each table) instead of posting a second one.
 
 ## Capability Summary
 
@@ -15,6 +16,7 @@ How `pr-review` reads and writes pull requests on each git host. Pick the sectio
 |-----------|--------------|--------|-----------------|-------------|
 | Read PR, comments, checks | `gh` | `glab` | REST or MCP | `az repos` + REST |
 | General comment | yes | yes | yes | yes (thread) |
+| Update a comment | yes | yes | yes | yes |
 | Mention syntax | `@<login>` | `@<username>` | `@{<account-id>}` | `@<` identity id `>` |
 | Approve | yes | yes | yes | vote `approve` |
 | Request changes | yes | version dependent | yes | vote `wait-for-author` or `reject` |
@@ -34,7 +36,8 @@ When a host has no "request changes" state, post the blockers comment and leave 
 | Inline review comments | `gh api repos/<org>/<repo>/pulls/<n>/comments --paginate` |
 | Checks | `gh pr checks <n> --repo <org>/<repo>` |
 | Changed files (cross-check only) | `gh pr view <n> --repo <org>/<repo> --json files` |
-| Comment | `gh pr comment <n> --repo <org>/<repo> --body-file <file>` |
+| Comment | `gh pr comment <n> --repo <org>/<repo> --body-file <file>` (prints the comment URL; keep it as `posted_ref`) |
+| Update a comment | `gh api --method PATCH repos/<org>/<repo>/issues/comments/<comment-id> -F body=@<file>` (the id is the number at the end of the comment URL) |
 | Approve | `gh pr review <n> --repo <org>/<repo> --approve --body-file <file>` |
 | Request changes | `gh pr review <n> --repo <org>/<repo> --request-changes --body-file <file>` |
 | Merge | `gh pr merge <n> --repo <org>/<repo> --merge --match-head-commit <sha>` (`--squash` or `--rebase` per the repo's convention; `--delete-branch` when the repo deletes merged branches) |
@@ -55,6 +58,7 @@ When a host has no "request changes" state, post the blockers comment and leave 
 | Approvals | `glab api "projects/<org>%2F<repo>/merge_requests/<n>/approvals"` |
 | Pipelines | `glab api "projects/<org>%2F<repo>/merge_requests/<n>/pipelines"` |
 | Comment | `glab mr note <n> --repo <org>/<repo> --message "$(cat <file>)"` |
+| Update a comment | `glab api --method PUT "projects/<org>%2F<repo>/merge_requests/<n>/notes/<note-id>" -F body=@<file>` |
 | Approve | `glab mr approve <n> --repo <org>/<repo>` |
 | Withdraw an approval | `glab mr revoke <n> --repo <org>/<repo>` |
 | Merge | `glab mr merge <n> --repo <org>/<repo> --sha <sha> --yes` (`--squash`, `--remove-source-branch` per the repo's convention) |
@@ -80,6 +84,7 @@ Base path below: `/repositories/<org>/<repo>/pullrequests/<n>` (`<org>` is the w
 | Checks | `GET <base>/statuses` (build statuses); approvals and change requests are in `participants` |
 | Changed files (cross-check only) | `GET <base>/diffstat` |
 | Comment | `POST <base>/comments` with `{"content":{"raw":"<markdown>"}}`; reply: add `"parent":{"id":<comment-id>}`; inline: add `"inline":{"path":"<path>","to":<line>}` |
+| Update a comment | `PUT <base>/comments/<comment-id>` with `{"content":{"raw":"<markdown>"}}` (the id is in the response to the post) |
 | Approve | `POST <base>/approve` (`DELETE` withdraws) |
 | Request changes | `POST <base>/request-changes` (`DELETE` withdraws) |
 | Merge | `POST <base>/merge` with `{"merge_strategy":"merge_commit","close_source_branch":true}` (`squash` or `fast_forward` per the repo's convention) |
@@ -99,6 +104,7 @@ Base path below: `/repositories/<org>/<repo>/pullrequests/<n>` (`<org>` is the w
 | Policies and checks | `az repos pr policy list --id <n>` |
 | Comments | `GET https://dev.azure.com/<org>/<project>/_apis/git/repositories/<repo>/pullRequests/<n>/threads?api-version=7.1` |
 | Comment | `POST` to the same `threads` URL with `{"comments":[{"parentCommentId":0,"content":"<markdown>","commentType":1}],"status":1}` |
+| Update a comment | `PATCH` `.../pullRequests/<n>/threads/<thread-id>/comments/<comment-id>?api-version=7.1` with `{"content":"<markdown>"}` |
 | Approve | `az repos pr set-vote --id <n> --vote approve` |
 | Request changes | `az repos pr set-vote --id <n> --vote wait-for-author` (`reject` for a hard block) |
 | Merge | `az repos pr update --id <n> --status completed` (`--squash`, `--delete-source-branch` per the repo's convention) |

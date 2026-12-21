@@ -21,14 +21,19 @@ Output (text by default, JSON with --json):
 
 Exit codes:
   0  Numbers printed
-  1  No record files found, or a file could not be parsed
-  2  Invalid arguments
+  1  No record files found, or a file could not be parsed or is not a
+     {"reviews": [...]} object
+  2  Invalid arguments (including a --since value that is not YYYY-MM)
+
+A null or missing "posted_as" counts as not-posted, a null or missing "outcome"
+as open, and a null or missing "severity" as unknown.
 """
 import argparse
 import collections
 import glob
 import json
 import os
+import re
 import sys
 
 CONFIRMED = {"fixed", "ticket-opened", "disputed-correct"}
@@ -49,7 +54,15 @@ def load(directory, since):
         except (OSError, ValueError) as error:
             sys.stderr.write("Cannot read %s: %s\n" % (path, error))
             sys.exit(1)
-        reviews.extend(data.get("reviews", []))
+        if not isinstance(data, dict) or not isinstance(data.get("reviews", []), list):
+            sys.stderr.write(
+                "Cannot read %s: expected an object like {\"record_version\": 1, \"reviews\": [...]}\n" % path)
+            sys.exit(1)
+        for review in data.get("reviews", []):
+            if not isinstance(review, dict):
+                sys.stderr.write("Cannot read %s: every entry in \"reviews\" must be an object\n" % path)
+                sys.exit(1)
+            reviews.append(review)
     return reviews
 
 
@@ -64,11 +77,11 @@ def compute(reviews):
         version = str(review.get("skill_version") or "unknown")
         by_version[version] += 1
         for finding in review.get("findings") or []:
-            severity[finding.get("severity", "unknown")] += 1
-            posting[finding.get("posted_as", "not-posted")] += 1
-            outcomes[finding.get("outcome", "open")] += 1
+            severity[finding.get("severity") or "unknown"] += 1
+            posting[finding.get("posted_as") or "not-posted"] += 1
+            outcomes[finding.get("outcome") or "open"] += 1
         for miss in review.get("missed") or []:
-            miss_severity[miss.get("severity", "unknown")] += 1
+            miss_severity[miss.get("severity") or "unknown"] += 1
             miss_version[version] += 1
     confirmed = sum(outcomes[name] for name in CONFIRMED)
     wrong = outcomes["disputed-wrong"]
@@ -116,6 +129,8 @@ def main():
     parser.add_argument("--since", metavar="YYYY-MM", help="only read files from this month on")
     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
     args = parser.parse_args()
+    if args.since and not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", args.since):
+        parser.error("--since must be YYYY-MM, for example 2030-01 (got %r)" % args.since)
     stats = compute(load(args.dir, args.since))
     print(json.dumps(stats, indent=2) if args.json else render(stats))
 

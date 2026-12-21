@@ -252,9 +252,12 @@ validate_skill() {
 
     # A skill that stamps its output carries the package version as
     # metadata.version; it must equal the version in apm.yml.
-    if grep -qE '^metadata:' "$skill_file"; then
+    # Same pattern as release.sh: a `  version:` line inside the frontmatter,
+    # quoted or not.
+    local stamp_pattern='^  version:[[:space:]]*"?([^"[:space:]]+)"?[[:space:]]*$'
+    if sed -n '2,/^---$/p' "$skill_file" | grep -qE '^metadata:'; then
         local stamp_version pkg_version
-        stamp_version=$(grep -E '^  version: ' "$skill_file" | head -1 | sed 's/^  version:[[:space:]]*"\{0,1\}\([^"]*\)"\{0,1\}$/\1/')
+        stamp_version=$(sed -n '2,/^---$/p' "$skill_file" | grep -E "$stamp_pattern" | head -1 | sed -E "s/${stamp_pattern}/\\1/")
         if [[ -n "$stamp_version" && -f "$REPO_ROOT/apm.yml" ]]; then
             pkg_version=$(grep -E '^version:' "$REPO_ROOT/apm.yml" | head -1 | sed 's/version:[[:space:]]*"\{0,1\}\([^"]*\)"\{0,1\}/\1/')
             if [[ "$stamp_version" != "$pkg_version" ]]; then

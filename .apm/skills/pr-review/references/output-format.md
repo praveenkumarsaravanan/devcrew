@@ -31,7 +31,7 @@ If anything was not read (a file, the ticket, an attachment), say so in the head
 | **Medium** | Real defect, safe to merge, needs a follow-up ticket. | Wrong behaviour on a rare path; missing error handling with a safe fallback; a performance issue under unusual load; an untested change when the guide is silent. |
 | **Low** | Good to have. | Naming, structure, reformatting noise, ideas for later, proposed project rules. |
 
-The project's review rules decide Critical. A rule switched `off` no longer raises its finding to Critical.
+The project's review rules decide Critical. A rule switched `off` no longer raises its finding to Critical. (The rating rules R11 to R19 can be switched off; R1 to R4, R9 and R10 cannot.)
 
 ## Mapping From `code-review` and Reviewer Agents
 
@@ -66,7 +66,7 @@ Webhook deliveries that fail are dropped today. The ticket asks for up to 5 retr
 
 **Verdict:** Request changes.
 
-Reviewed with devcrew pr-review v1.6.0 · rules .memory/review-rules.md v3
+Reviewed with devcrew pr-review v<x.y.z> · rules .memory/review-rules.md v3
 ```
 
 Then the record (shortened here to two of the four findings; the full shape is in `review-record.md`):
@@ -86,12 +86,13 @@ Then the record (shortened here to two of the four findings; the full shape is i
   "target_head": "a1b2c3d",
   "pr_head": "e4f5a6b",
   "skill": "devcrew pr-review",
-  "skill_version": "1.6.0",
+  "skill_version": "<x.y.z>",
   "rules_path": ".memory/review-rules.md",
   "rules_version": 3,
   "verdict": "request-changes",
   "unread": [],
   "decision": null,
+  "posted_ref": null,
   "findings": [
     { "id": "F1", "severity": "critical", "location": "src/webhooks/deliver.ts:58", "summary": "Retries every non-2xx, so a 410 endpoint is called 5 times per event", "rule": "R12", "posted_as": "not-posted", "outcome": "open", "outcome_ref": null },
     { "id": "F2", "severity": "critical", "location": "description", "summary": "Migration 0031 was not run; the guide requires its output", "rule": "R14", "posted_as": "not-posted", "outcome": "open", "outcome_ref": null }

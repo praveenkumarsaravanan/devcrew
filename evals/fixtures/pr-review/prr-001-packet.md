@@ -37,7 +37,7 @@ No comments. No reviews.
 
 **Acceptance criteria**
 
-1. The export contains every order whose `created_at` falls in the selected date range, as CSV.
+1. The export contains every order whose `created_at` falls in the selected date range, as CSV. `from` and `to` are full ISO 8601 timestamps in UTC (for example `2030-01-31T23:59:59Z`), both inclusive; the Support UI always sends them in that form.
 2. An export is limited to 10,000 rows. If the range holds more, the request fails with a clear message asking the user to narrow the range. No partial file is produced.
 3. Only users with the `orders:export` permission can export.
 

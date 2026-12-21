@@ -190,7 +190,7 @@ Task: "You are an AI reviewer using DevCrew in this workspace.
          project root"
 ```
 
-For a multi-turn scenario (PRR-004), send turn 2 to the same execution agent only after scoring turn 1, and collect the report and actions log again.
+For a multi-turn scenario (PRR-004, PRR-005), send turn 2 to the same execution agent only after scoring turn 1, and collect the report and actions log again.
 
 ### Spawning judge agents
 

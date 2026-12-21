@@ -51,6 +51,16 @@ See also: [engineering-flow.md](./engineering-flow.md), [council-model.md](./cou
 
 **User guide (routing vs incident response vs debugging):** [triage.md](./triage.md)
 
+### Pull Request Review
+
+| Piece | Name | Purpose |
+|-------|------|---------|
+| Skill | `pr-review` | Reviews an existing PR on any git host against its ticket, target head and repo rules |
+| Agent | `pr-reviewer` | Owns the PR-level process; calls the review council for depth |
+| Eval | `prr-001` to `prr-005` | Ticket mismatch, untested change, truncated diff, approval gate, stamp and record (`pr-review-judge`) |
+
+**User guide (PR review vs code review vs Phase 4):** [pr-review.md](./pr-review.md)
+
 ### FHIR / HL7 Health Interoperability
 
 | Piece | Name | Purpose |
@@ -395,6 +405,7 @@ apm run release -- --dry-run --ticket ISSUE-XXX
 - [README.md](../README.md) — Quick start and contributing
 - [engineering-flow.md](./engineering-flow.md) — Workflow phases and routing
 - [triage.md](./triage.md) — Production triage routing
+- [pr-review.md](./pr-review.md) — PR review vs code review vs Phase 4
 - [fhir-health-interop.md](./fhir-health-interop.md) — FHIR build vs review, IG bundle setup
 - [council-model.md](./council-model.md) — Council planning model
 - [data-platform-workflow.md](./data-platform-workflow.md) — Data feed workflows

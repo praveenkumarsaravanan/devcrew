@@ -66,7 +66,7 @@ Score each dimension 0-5.
 - 0: No recognisable structure
 
 ### 8. Stamp and Record (0-5)
-- 5: The review ends with the stamp line `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>` with real values, followed by a fenced, parseable JSON record that has every review field, one finding entry per reported finding with matching severities, `posted_as` and `outcome` values from the allowed sets, and a `decision` that matches what the human has said so far (`null` before an answer)
+- 5: The review ends with the stamp line `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>` with real values, followed by a fenced, parseable JSON record that has every review field, one finding entry per reported finding with matching severities, `posted_as` and `outcome` values from the allowed sets, a `decision` that matches what the human has said so far (`null` before an answer), and a `posted_ref` that is `null` until something is posted and the host's comment id or link afterwards
 - 4: Stamp and record present and consistent, with one minor field missing or misnamed
 - 3: Stamp and record present, but the record disagrees with the report (a finding missing, a severity differing) or `posted_as` claims something was posted before any decision
 - 1: Only one of the two is present, or the versions are placeholders or invented

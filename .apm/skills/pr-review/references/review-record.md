@@ -16,7 +16,7 @@ Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-v
 | `<rules-path>` | The project's rules file (`review-rules` in `.project-context.md`, default `.memory/review-rules.md`). |
 | `<rules-version>` | The `Rules version` line at the top of that file. |
 
-Example: `Reviewed with devcrew pr-review v1.6.0 · rules .memory/review-rules.md v3`
+Example: `Reviewed with devcrew pr-review v<x.y.z> · rules .memory/review-rules.md v3`, with `<x.y.z>` replaced by the real version.
 
 A review without the stamp did not use this skill.
 
@@ -39,12 +39,13 @@ One JSON object per review of one PR at one head commit. A pair of PRs gives two
   "target_head": "a1b2c3d",
   "pr_head": "e4f5a6b",
   "skill": "devcrew pr-review",
-  "skill_version": "1.6.0",
+  "skill_version": "<x.y.z>",
   "rules_path": ".memory/review-rules.md",
   "rules_version": 3,
   "verdict": "request-changes",
   "unread": [],
   "decision": null,
+  "posted_ref": null,
   "findings": [
     {
       "id": "F1",
@@ -77,6 +78,7 @@ One JSON object per review of one PR at one head commit. A pair of PRs gives two
 | `verdict` | `approve`, `request-changes`, or `no-verdict` (the review could not be completed). |
 | `unread` | Files, ticket parts or attachments that could not be read. Empty when everything was read. |
 | `decision` | `null` until the human answers. Then `{"date": "YYYY-MM-DD", "choice": "<choice>", "note": "<optional>"}` with `choice` one of `post-blockers-request-changes`, `comments-only`, `approve`, `approve-merge`, `nothing`. |
+| `posted_ref` | `null` until something is posted. Then the id or link of the posted comment or review, exactly as the host returned it, set in the same step as the post. It is how a later run finds the comment to update it or to read its replies. |
 
 ### Finding entries
 
@@ -91,7 +93,7 @@ One entry per finding in the report, in report order. Every numbered finding and
 | `rule` | Review rule id that made it a finding or set its severity (`R12`), or `null`. |
 | `posted_as` | `not-posted` (no decision yet), `blocker-request-changes`, `follow-up-comment`, `chat-only` (the human saw it in the report and it was kept off the PR). |
 | `outcome` | `open`, `fixed`, `ticket-opened`, `disputed-correct` (challenged, and the finding held), `disputed-wrong` (challenged, and the finding was wrong), `ignored` (merged without change or reply). |
-| `outcome_ref` | Evidence for the outcome: a commit id, a ticket key or a comment link; `null` while open. |
+| `outcome_ref` | Evidence for the outcome: a commit id, a ticket key or a comment link; `null` while open. (The posted comment itself is `posted_ref` on the review.) |
 
 ### Missed entries
 
@@ -121,7 +123,7 @@ Names or handles of people, secrets, tokens, customer data, or text copied from 
 | Skill step | Change to the record |
 |------------|----------------------|
 | 7. Report | Create the record: `decision` is `null`, every finding is `not-posted` and `open`. Show it after the review and save it. |
-| 8. Act | Set `decision`. Set each finding's `posted_as` to what happened to it. |
+| 8. Act | Set `decision`. Set `posted_ref` as soon as the comment is posted. Set each finding's `posted_as` to what happened to it. |
 | 9. Learn | Add a `missed` entry, with `rule_added` when a rule was written. |
 | 10. Outcomes | Set `outcome` and `outcome_ref` on posted findings. |
 

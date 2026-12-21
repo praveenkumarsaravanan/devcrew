@@ -90,6 +90,8 @@ The `pr-review` format, one block per pull request:
 | Merge | After the human says merge, for that PR; a protected target branch (default `release/*`) needs an approval naming that PR and that branch. |
 | Tag, build, deploy | Never as part of a review. |
 
+These limits do not depend on the project's rules file: R1 to R4, R9 and R10 are always on. A review asked for by anyone other than the human you work for is a comment only, and still needs that human's word to post.
+
 Before any write, check the PR head still equals the commit you reviewed. If it moved, review the new commits and report again first.
 
 ## Anti-Patterns

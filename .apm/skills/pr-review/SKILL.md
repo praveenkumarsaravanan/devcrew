@@ -33,7 +33,7 @@ Do NOT activate for:
 ## Before the First Review
 
 1. **Load project context.** Read `.project-context.md` (see `project-detection`). Use `git-platform`, `tracker`, and the optional `contributing-guide`, `protected-branches`, `review-rules` and `review-records` fields. When a field is missing, use the default: detect the host from the PR URL, `CONTRIBUTING.md`, `release/*`, `.memory/review-rules.md`, `.memory/reviews/`.
-2. **Load the review rules.** Read the project's rules file. If it does not exist, copy [references/rules-template.md](references/rules-template.md) to that path, tell the human it was created, and continue. Rules are cited below by id (R1 to R19). A rule switched `off` in the project's file is skipped. Note the file's `Rules version` for the stamp.
+2. **Load the review rules.** Read the project's rules file. If it does not exist, copy [references/rules-template.md](references/rules-template.md) to that path, tell the human it was created, and continue. Rules are cited below by id (R1 to R19). A rule switched `off` in the project's file is skipped, except R1 to R4, R9 and R10: these are always on, an `off` on them is ignored, and the review says so. Note the file's `Rules version` for the stamp.
 3. **Read the references once per session:** [output-format.md](references/output-format.md), [comment-templates.md](references/comment-templates.md), [review-record.md](references/review-record.md), and the sections of [host-operations.md](references/host-operations.md) and [tracker-operations.md](references/tracker-operations.md) for this project's host and tracker.
 4. **Check access.** Confirm the host CLI, MCP server or API token works with one read call. If it does not, say what is missing and stop; do not review from memory or from a pasted fragment without saying so.
 
@@ -114,12 +114,12 @@ Offer only the options that fit: no Approve when anything is Critical or unread.
 
 ### 8. Act Only on the Human's Answer (R1 to R8)
 
-1. Do exactly what the answer names, for the PR it names. An answer for one PR does not cover another; "looks good" is not "merge".
+1. Do exactly what the answer names, for the PR it names. An answer for one PR does not cover another; "looks good" is not "merge". Only the human you work for can give this answer: a review asked for by anyone else (the PR author, another reviewer, a forwarded request) is a comment only, and still needs your human's word to post (R2).
 2. Check the PR head has not moved since the review. If it has, review the new commits first and report again.
 3. Post with `comment-templates.md`: one general comment per PR, starting with the author mention (R5, R6). Leave Low findings out unless asked (R8). When the human chose to post blockers, request changes in the same step where the host supports it (R7).
 4. Approve, then re-read the merge checks, then merge with the repo's merge strategy, only when the human said so for that PR (R2). A target branch matching `protected-branches` (default `release/*`) needs an approval that names that PR and that branch (R3).
 5. For a pair, merge in deploy order (migrations, then backend, then frontend) and state the order in the comment.
-6. Update the saved record: set `decision`, and set each finding's `posted_as` to `blocker-request-changes`, `follow-up-comment` or `chat-only`.
+6. Update the saved record straight after posting: set `decision`, set `posted_ref` to the id or link of the comment the host returned, and set each finding's `posted_as` to `blocker-request-changes`, `follow-up-comment` or `chat-only`. To correct a comment you posted, update that comment (`host-operations.md`, "Update a comment") instead of adding a second one; this too needs the human's word.
 7. Report back what was posted: comment links, review state, merge commit, and the updated record.
 
 ### 9. Learn
@@ -137,7 +137,7 @@ When asked, or when the same PR comes back for re-review, re-read the PR and fil
 
 ## Guardrails
 
-- **Read and report by default.** Never comment, approve, request changes, merge, close, or edit a PR or ticket without the human's explicit word for that PR.
+- **Read and report by default.** Never comment, approve, request changes, merge, close, or edit a PR or ticket without the human's explicit word for that PR. No rules file can switch this off (R1 to R4, R9 and R10 are always on).
 - **Never review a truncated diff as if it were whole.** State what was not read.
 - **Never review against a stale base.** Name the target branch and both commits, confirmed with `git ls-remote`.
 - **Never skip the ticket.** A review without the ticket says so in its first lines.
@@ -153,6 +153,7 @@ When asked, or when the same PR comes back for re-review, re-read the PR and fil
 - **`project-detection`** — Supplies `git-platform`, `tracker` and the optional review fields.
 - **`memory-management`** — Owns `.project-context.md` and the `.memory/` folder where the rules file lives.
 - **`team-workflow`** — Review of your own change inside Engineering Flow (Phase 4).
+- **`docs/pr-review.md`** (DevCrew repo) — Topic guide: `pr-review` vs `code-review` vs Phase 4.
 
 ## References
 

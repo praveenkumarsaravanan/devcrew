@@ -61,6 +61,7 @@ evals/
   rubrics/                 # Scoring criteria and standard metrics
   baselines/               # Before/after comparison protocol
   fixtures/                # Sample code for quality-gate and standards scenarios; offline PR packets under fixtures/pr-review/
+  tests/                   # Script tests (python3 evals/tests/test_review_stats.py)
   report-template.md       # Template for recording eval results
 ```
 
