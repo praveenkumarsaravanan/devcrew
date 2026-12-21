@@ -121,7 +121,7 @@ Then run:
 apm install
 ```
 
-`apm install` deploys the skills, agents, instructions, hooks, and prompts for the targets in your `apm.yml` — including the Cursor commands (`.cursor/commands/`), verified with APM 0.18 and 1.0. If your APM release does not create `.cursor/commands/`, upgrade APM or run the post-install script below.
+`apm install` deploys the skills, agents, instructions, hooks, and prompts for the targets in your `apm.yml` — including the Cursor commands (`.cursor/commands/`), verified with APM 0.18. If your APM release does not create `.cursor/commands/`, upgrade APM or run the post-install script below.
 
 **What a dependency cannot give you.** APM does not expose a dependency's `scripts:` to the consuming project (`apm run init-context` only works inside the DevCrew repo), and it does not run a dependency's scripts during install. Two manual steps cover the difference — both run from your project root:
 
@@ -134,6 +134,8 @@ bash apm_modules/<org>/devcrew/scripts/post-install.sh
 ```
 
 Step 1 is optional if you use an AI agent: the first Engineering Flow run creates both files when they are missing. On Claude-only installs the script is under `.claude/skills/` instead of `.agents/skills/`. In step 2, `<org>` is the owner segment of the DevCrew URL in your `apm.yml`.
+
+> **Known issue — APM 1.0.0 with `cursor` or `claude` targets.** APM 1.0.0 validates hooks strictly and rejects `.apm/hooks/edit-guards.json` for those two targets, which fails the whole install (`copilot` and `codex` install fine). Until the hook file is migrated, use APM 0.18.x for Cursor and Claude Code.
 
 To layer team standards on top, see the example team package in [`teams/example-team/`](teams/example-team/README.md).
 
