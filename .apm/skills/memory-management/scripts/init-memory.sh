@@ -3,7 +3,9 @@ set -euo pipefail
 
 # Bootstraps an empty .memory.md with domain section headers and the
 # .memory/ directory for overflow and archives.
-# Runs during `apm install` (via scripts.setup) or manually.
+# Operates on the current directory (the project root). APM does not run
+# package scripts during `apm install`, so run this manually — usually through
+# bootstrap.sh in this directory.
 # The AI agent appends learnings after each Engineering Flow run.
 
 MEMORY_FILE=".memory.md"

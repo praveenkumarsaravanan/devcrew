@@ -155,7 +155,7 @@ When reading memory at Phase 0:
 
 ## File Lifecycle
 
-1. **Created** by `scripts/init-memory.sh` during `apm install` (empty template with section headers and `.memory/` directory).
+1. **Created** by the `memory-management` skill's `scripts/init-memory.sh` — run manually or through `scripts/bootstrap.sh`; APM does not run it during `apm install` — or by the agent on the first workflow run (empty template with section headers and `.memory/` directory).
 2. **Appended** by the agent after each `team-workflow` completion (Operation 4).
 3. **Rotated** automatically when `.memory.md` exceeds the size budget (Operation 4, step 5).
 4. **Archived** quarterly during Operation 5 (organize) — entries older than 6 months move to `.memory/archive/`.
