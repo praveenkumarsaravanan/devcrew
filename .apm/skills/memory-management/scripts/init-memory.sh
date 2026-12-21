@@ -8,11 +8,32 @@ set -euo pipefail
 # bootstrap.sh in this directory.
 # The AI agent appends learnings after each Engineering Flow run.
 
+QUIET=0
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)
+      cat <<'USAGE'
+Usage: init-memory.sh [-q|--quiet] [-h|--help]
+
+Creates .memory.md (empty template with domain section headers) and the
+.memory/ and .memory/archive/ directories in the current directory (run it
+from the project root). Existing files are left untouched. Takes no input.
+
+Options:
+  -q, --quiet   Print only what was created
+  -h, --help    Show this help
+USAGE
+      exit 0 ;;
+    -q|--quiet) QUIET=1 ;;
+    *) echo "init-memory.sh: unknown option '$arg'. Try --help." >&2; exit 2 ;;
+  esac
+done
+
 MEMORY_FILE=".memory.md"
 MEMORY_DIR=".memory"
 ARCHIVE_DIR=".memory/archive"
 
-info()  { printf "\033[1;34m▸ %s\033[0m\n" "$1"; }
+info()  { [[ $QUIET -eq 1 ]] || printf "\033[1;34m▸ %s\033[0m\n" "$1"; }
 ok()    { printf "\033[1;32m✓ %s\033[0m\n" "$1"; }
 
 # ── Create .memory/ directory structure ──────────────────────────────────────
@@ -98,6 +119,6 @@ manually at any time. Committed to version control so the entire team
 EOF
 
 ok "Created $MEMORY_FILE with domain section headers"
-ok "Created $MEMORY_DIR/ for overflow and $ARCHIVE_DIR/ for quarterly archives"
+[[ $QUIET -eq 1 ]] || ok "$MEMORY_DIR/ holds overflow and $ARCHIVE_DIR/ holds quarterly archives"
 info "The AI agent will append learnings here after each Engineering Flow run."
 info "When this file exceeds ~150 lines, older entries rotate to .memory/<domain>.md automatically."

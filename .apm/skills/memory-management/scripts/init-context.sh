@@ -7,7 +7,7 @@ set -euo pipefail
 # The AI agent enriches the file later with conversational detail.
 #
 # Interactive on a terminal. With --yes, or when stdin is not a terminal, it
-# writes detected defaults without prompting.
+# writes option values and detected defaults without prompting. See --help.
 
 CONTEXT_FILE=".project-context.md"
 
@@ -15,9 +15,70 @@ info()  { printf "\033[1;34m▸ %s\033[0m\n" "$1"; }
 ok()    { printf "\033[1;32m✓ %s\033[0m\n" "$1"; }
 warn()  { printf "\033[1;33m⚠ %s\033[0m\n" "$1"; }
 
+usage() {
+  cat <<'USAGE'
+Usage: init-context.sh [options]
+
+Creates .project-context.md in the current directory (run it from the project
+root). Does nothing if the file already exists.
+
+On a terminal it prompts for each value. A value passed as an option is not
+prompted for. With --yes, or when stdin is not a terminal, it never prompts:
+options and detected values are used, and anything unknown is left empty for
+the AI agent to fill in.
+
+Options:
+  --name <name>            Project name (default: directory name)
+  --discipline <value>     backend | frontend | fullstack | infrastructure
+  --stack <text>           Free text, e.g. "Java 21, Spring Boot 3.3"
+  --tracker <value>        github-issues | jira | linear | azure-devops | none
+  --tracker-key <key>      Jira project key, Linear team key, or Azure DevOps project
+  --tracker-repo <o/r>     Repository for github-issues, e.g. <org>/<repo>
+  --execution <value>      local | background | async | manual (default: local)
+  --git-platform <value>   github | ghe | gitlab | bitbucket | azure-repos
+  -y, --yes                Do not prompt
+  -h, --help               Show this help
+
+Examples:
+  init-context.sh
+  init-context.sh --yes --tracker jira --tracker-key PROJ --git-platform gitlab
+USAGE
+}
+
+die() { printf "init-context.sh: %s\n" "$1" >&2; echo "Try --help." >&2; exit 2; }
+
+# one_of <option> <value> <allowed...>
+one_of() {
+  local opt="$1" val="$2"; shift 2
+  local allowed
+  for allowed in "$@"; do [[ "$val" == "$allowed" ]] && return 0; done
+  die "invalid value '$val' for $opt (allowed: $*)"
+}
+
 ASSUME_YES=0
-for arg in "$@"; do
-  [[ "$arg" == "--yes" || "$arg" == "-y" ]] && ASSUME_YES=1
+OPT_NAME="" OPT_DISCIPLINE="" OPT_STACK="" OPT_TRACKER="" OPT_TRACKER_KEY=""
+OPT_TRACKER_REPO="" OPT_EXECUTION="" OPT_GIT_PLATFORM=""
+HAS_STACK=0 HAS_TRACKER_KEY=0 HAS_TRACKER_REPO=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    -y|--yes) ASSUME_YES=1; shift ;;
+    --name|--discipline|--stack|--tracker|--tracker-key|--tracker-repo|--execution|--git-platform)
+      [[ $# -ge 2 ]] || die "$1 needs a value"
+      case "$1" in
+        --name) OPT_NAME="$2" ;;
+        --discipline) one_of "$1" "$2" backend frontend fullstack infrastructure; OPT_DISCIPLINE="$2" ;;
+        --stack) OPT_STACK="$2"; HAS_STACK=1 ;;
+        --tracker) one_of "$1" "$2" github-issues jira linear azure-devops none; OPT_TRACKER="$2" ;;
+        --tracker-key) OPT_TRACKER_KEY="$2"; HAS_TRACKER_KEY=1 ;;
+        --tracker-repo) OPT_TRACKER_REPO="$2"; HAS_TRACKER_REPO=1 ;;
+        --execution) one_of "$1" "$2" local background async manual; OPT_EXECUTION="$2" ;;
+        --git-platform) one_of "$1" "$2" github ghe gitlab bitbucket azure-repos; OPT_GIT_PLATFORM="$2" ;;
+      esac
+      shift 2 ;;
+    *) die "unknown option '$1'" ;;
+  esac
 done
 [[ -t 0 ]] || ASSUME_YES=1
 
@@ -30,6 +91,9 @@ ask() {
   fi
   printf -v "$__var" '%s' "$__reply"
 }
+
+# say — prompt chrome (menus, blank lines); silent when not prompting.
+say() { [[ $ASSUME_YES -eq 1 ]] || echo "$@"; }
 
 # ── Skip if already exists ───────────────────────────────────────────────────
 
@@ -81,15 +145,21 @@ detect_discipline() {
 GIT_PLATFORM=$(detect_git_platform)
 DISCIPLINE=$(detect_discipline)
 
-# ── Interactive prompts ──────────────────────────────────────────────────────
+# ── Collect values (options first, then prompts, then detected defaults) ─────
 
-info "Setting up project context (.project-context.md)"
-echo ""
+[[ $ASSUME_YES -eq 1 ]] || info "Setting up project context (.project-context.md)"
+say ""
 
-ask PROJECT_NAME "  Project name [$DEFAULT_NAME]: "
-PROJECT_NAME="${PROJECT_NAME:-$DEFAULT_NAME}"
+if [[ -n "$OPT_NAME" ]]; then
+  PROJECT_NAME="$OPT_NAME"
+else
+  ask PROJECT_NAME "  Project name [$DEFAULT_NAME]: "
+  PROJECT_NAME="${PROJECT_NAME:-$DEFAULT_NAME}"
+fi
 
-if [[ -n "$DISCIPLINE" ]]; then
+if [[ -n "$OPT_DISCIPLINE" ]]; then
+  DISCIPLINE="$OPT_DISCIPLINE"
+elif [[ -n "$DISCIPLINE" ]]; then
   ask DISC_INPUT "  Discipline — detected: $DISCIPLINE [backend/frontend/fullstack/infrastructure]: "
   DISCIPLINE="${DISC_INPUT:-$DISCIPLINE}"
 else
@@ -98,54 +168,68 @@ else
   [[ $ASSUME_YES -eq 1 ]] || DISCIPLINE="${DISCIPLINE:-backend}"
 fi
 
-ask STACK "  Stack (e.g., 'Java 21, Spring Boot 3.3, PostgreSQL 16'): "
-STACK="${STACK:-}"
+if [[ $HAS_STACK -eq 1 ]]; then
+  STACK="$OPT_STACK"
+else
+  ask STACK "  Stack (e.g., 'Java 21, Spring Boot 3.3, PostgreSQL 16'): "
+fi
 
-echo ""
-echo "  Task tracker:"
-echo "    1) github-issues"
-echo "    2) jira"
-echo "    3) linear"
-echo "    4) azure-devops"
-echo "    5) none"
-ask TRACKER_CHOICE "  Choose [1-5, default=5]: "
-case "${TRACKER_CHOICE:-5}" in
-  1) TRACKER="github-issues" ;;
-  2) TRACKER="jira" ;;
-  3) TRACKER="linear" ;;
-  4) TRACKER="azure-devops" ;;
-  *) TRACKER="none" ;;
-esac
+if [[ -n "$OPT_TRACKER" ]]; then
+  TRACKER="$OPT_TRACKER"
+else
+  say ""
+  say "  Task tracker:"
+  say "    1) github-issues"
+  say "    2) jira"
+  say "    3) linear"
+  say "    4) azure-devops"
+  say "    5) none"
+  ask TRACKER_CHOICE "  Choose [1-5, default=5]: "
+  case "${TRACKER_CHOICE:-5}" in
+    1) TRACKER="github-issues" ;;
+    2) TRACKER="jira" ;;
+    3) TRACKER="linear" ;;
+    4) TRACKER="azure-devops" ;;
+    *) TRACKER="none" ;;
+  esac
+fi
 
-TRACKER_KEY=""
-TRACKER_REPO=""
-if [[ "$TRACKER" == "jira" ]]; then
-  ask TRACKER_KEY "  Jira project key (e.g., PROJ): "
-elif [[ "$TRACKER" == "linear" ]]; then
-  ask TRACKER_KEY "  Linear team key (e.g., ENG): "
-elif [[ "$TRACKER" == "azure-devops" ]]; then
-  ask TRACKER_KEY "  Azure DevOps project name: "
-elif [[ "$TRACKER" == "github-issues" ]]; then
+TRACKER_KEY="$OPT_TRACKER_KEY"
+TRACKER_REPO="$OPT_TRACKER_REPO"
+if [[ $HAS_TRACKER_KEY -eq 0 ]]; then
+  case "$TRACKER" in
+    jira)         ask TRACKER_KEY "  Jira project key (e.g., PROJ): " ;;
+    linear)       ask TRACKER_KEY "  Linear team key (e.g., ENG): " ;;
+    azure-devops) ask TRACKER_KEY "  Azure DevOps project name: " ;;
+  esac
+fi
+if [[ "$TRACKER" == "github-issues" && $HAS_TRACKER_REPO -eq 0 ]]; then
   DEFAULT_REPO=$(git remote get-url origin 2>/dev/null | sed -E 's#^(https?://|ssh://)?(git@)?[^/:]+[:/]##; s#\.git$##' || echo "")
   ask TRACKER_REPO "  GitHub repo for issues [$DEFAULT_REPO]: "
   TRACKER_REPO="${TRACKER_REPO:-$DEFAULT_REPO}"
 fi
 
-echo ""
-echo "  Execution mode:"
-echo "    1) local      — subagents in current IDE"
-echo "    2) background — Cursor Background Agents / Claude Code --background"
-echo "    3) async      — decompose into tracker tasks"
-echo "    4) manual     — produce plan only"
-ask EXEC_CHOICE "  Choose [1-4, default=1]: "
-case "${EXEC_CHOICE:-1}" in
-  2) EXECUTION="background" ;;
-  3) EXECUTION="async" ;;
-  4) EXECUTION="manual" ;;
-  *) EXECUTION="local" ;;
-esac
+if [[ -n "$OPT_EXECUTION" ]]; then
+  EXECUTION="$OPT_EXECUTION"
+else
+  say ""
+  say "  Execution mode:"
+  say "    1) local      — subagents in current IDE"
+  say "    2) background — Cursor Background Agents / Claude Code --background"
+  say "    3) async      — decompose into tracker tasks"
+  say "    4) manual     — produce plan only"
+  ask EXEC_CHOICE "  Choose [1-4, default=1]: "
+  case "${EXEC_CHOICE:-1}" in
+    2) EXECUTION="background" ;;
+    3) EXECUTION="async" ;;
+    4) EXECUTION="manual" ;;
+    *) EXECUTION="local" ;;
+  esac
+fi
 
-if [[ -n "$GIT_PLATFORM" ]]; then
+if [[ -n "$OPT_GIT_PLATFORM" ]]; then
+  GIT_PLATFORM="$OPT_GIT_PLATFORM"
+elif [[ -n "$GIT_PLATFORM" ]]; then
   ask GP_INPUT "  Git platform — detected: $GIT_PLATFORM [github/ghe/gitlab/bitbucket/azure-repos]: "
   GIT_PLATFORM="${GP_INPUT:-$GIT_PLATFORM}"
 else
@@ -187,6 +271,6 @@ last-updated: $DEFAULT_DATE
 <!-- Anything else the team wants to persist across sessions -->
 EOF
 
-echo ""
+say ""
 ok "Created $CONTEXT_FILE"
-info "The AI agent will enrich this file with additional detail on the next Engineering Flow run."
+[[ $ASSUME_YES -eq 1 ]] || info "The AI agent will enrich this file with additional detail on the next Engineering Flow run."
