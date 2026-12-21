@@ -250,6 +250,20 @@ validate_skill() {
         log_warning "$skill_file" "SKILL.md is $line_count lines. Approaching the 500-line limit"
     fi
 
+    # A skill that stamps its output carries the package version as
+    # metadata.version; it must equal the version in apm.yml.
+    if grep -qE '^metadata:' "$skill_file"; then
+        local stamp_version pkg_version
+        stamp_version=$(grep -E '^  version: ' "$skill_file" | head -1 | sed 's/^  version:[[:space:]]*"\{0,1\}\([^"]*\)"\{0,1\}$/\1/')
+        if [[ -n "$stamp_version" && -f "$REPO_ROOT/apm.yml" ]]; then
+            pkg_version=$(grep -E '^version:' "$REPO_ROOT/apm.yml" | head -1 | sed 's/version:[[:space:]]*"\{0,1\}\([^"]*\)"\{0,1\}/\1/')
+            if [[ "$stamp_version" != "$pkg_version" ]]; then
+                log_error "$skill_file" "metadata.version '$stamp_version' does not match apm.yml version '$pkg_version'"
+                checks_passed=false
+            fi
+        fi
+    fi
+
     for script in "$dir"/scripts/*.sh; do
         [[ -f "$script" ]] || continue
         if ! grep -q '\-\-help' "$script"; then

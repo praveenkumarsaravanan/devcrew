@@ -2,8 +2,9 @@
 name: code-review
 description: >
   Systematic code review for backend and frontend services. Use when asked to
-  review a PR, audit code quality, check for security vulnerabilities, or
-  evaluate code changes. Covers Go, Python, TypeScript/Node, Java, data feeds,
+  review code changes or a diff, audit code quality, or check for security
+  vulnerabilities. For a pull request link or number, use `pr-review`, which
+  applies these checks as part of a full PR review. Covers Go, Python, TypeScript/Node, Java, data feeds,
   mappings, interoperability contracts, regulated data, and frontend frameworks
   (React, Vue, Angular, Svelte).
 ---
@@ -14,18 +15,21 @@ description: >
 
 Activate this skill when the user:
 
-- Asks to review a pull request or merge request
+- Asks to review changed files, a branch, or a local diff
 - Requests a code audit or quality check
 - Wants a security scan or vulnerability assessment of source code
 - Asks to evaluate code changes before merging
 - Mentions reviewing diffs, changesets, or patches
 
+**Pull request links route to `pr-review`.** When the user sends a PR or MR link or number, or asks to "review this PR", activate the `pr-review` skill instead. It reads the ticket, the target branch head, the repo's contributing guide and the PR's comments and checks on any git host, and uses this skill's checks (steps 2 to 9) for per-file depth.
+
 ## Workflow
 
 ### 1. Gather Context
 
-- Identify the PR or set of changed files. If given a PR URL, fetch the diff using `gh pr diff` or the platform's API.
-- Read the PR description, linked issues, and any conversation threads for intent.
+- Identify the set of changed files: a local diff, a branch comparison, named files, or the files handed over by `pr-review`.
+- If the input is a PR or MR link, stop and use `pr-review` (see Trigger).
+- Read whatever states the intent of the change: the task description, spec, or ticket summary.
 - Determine the languages and frameworks involved (Go, Python, server-side TypeScript/Node, Java, data ingestion/mapping, interoperability contracts, regulated data, React, Vue, Angular, Svelte) to apply the correct checks.
 
 ### 2. Read All Changed Files
@@ -160,13 +164,14 @@ End with a summary: total findings by severity, overall assessment (approve, req
 
 - **Never approve without reviewing all changed files.** Partial reviews miss critical issues.
 - **Always flag hardcoded secrets.** Any string that looks like a key, token, password, or connection string in source code is a critical finding.
-- **Require tests for new logic.** If a PR introduces new business logic, branching, or error handling without corresponding tests, mark it as a major finding.
+- **Require tests for new logic.** If a PR introduces new business logic, branching, or error handling without corresponding tests, mark it as a **Warning** finding. (`pr-review` raises it to Critical when the repo's contributing guide requires tests.)
 - **Do not rewrite the author's code.** Provide suggestions, not replacements. Respect the author's style where it doesn't violate conventions.
 - **Stay objective.** Base feedback on concrete principles (correctness, security, performance), not personal preference.
 - **Check the review checklist.** Before finalizing, verify all categories in the checklist have been covered.
 
 ## See Also
 
+- **`pr-review`** — Full review of a pull request on any git host: ticket, target branch head, repo rules, rollout, and human-approved posting. Maps this skill's Critical / Warning / Suggestion to Critical / Medium / Low.
 - **`pull-request`** — After addressing review findings, use this skill to create or update the PR with ticket validation and test plan checks.
 - **`typescript-node-standards`** — Detailed review checklist for TypeScript/Node backend services, workers, and jobs.
 - **`data-ingestion`** — Detailed review checklist for data feeds, validation, replay, reconciliation, and runbooks.

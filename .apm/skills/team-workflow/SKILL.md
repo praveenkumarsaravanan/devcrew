@@ -25,7 +25,8 @@ Examples:
 
 Do NOT activate for tasks that have dedicated skills:
 
-- "Review this PR" → `code-review`
+- "Review this PR" (a PR or MR link or number) → `pr-review`
+- "Review this diff / these files" → `code-review`
 - "Release a new version" → `git-release-tag`
 - "Write tests for X" → `testing`
 - "Debug this error" → `debugging`
@@ -439,6 +440,7 @@ These prompts leverage the `devops-engineer`, `release-manager`, and `sre` agent
 - **`regulated-data-handling`** — Regulated data standards for classification, redaction, synthetic data, audit events, retention, and safe operational visibility.
 - **`commit-message`** — Ensures commit messages pass the commitlint hook during Phase 3.
 - **`branch-creation`** — Create a branch with org naming conventions before starting.
-- **`code-review`** — Standalone reviews outside the workflow (e.g., reviewing someone else's PR).
+- **`pr-review`** — Standalone review of an existing pull request on any git host (e.g., reviewing someone else's PR), with the `pr-reviewer` agent.
+- **`code-review`** — Standalone review of a diff or files outside the workflow.
 - **`testing`** — Standalone test writing outside the workflow (e.g., backfilling tests).
 - **`eval`** — If the workflow modified `.apm/` primitives (skills, agents, instructions, prompts, hooks), suggest running the relevant eval scenarios to verify no regressions. See `apm-authoring` skill for the eval-after-change protocol.

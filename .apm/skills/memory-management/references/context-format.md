@@ -17,8 +17,14 @@ The file begins with a YAML-style frontmatter block delimited by `---`:
 | `execution` | enum | `local` \| `background` \| `async` \| `manual` |
 | `git-platform` | enum | `github` \| `ghe` \| `gitlab` \| `bitbucket` \| `azure-repos` |
 | `migration-mode` | boolean | `true` during legacy migration, `false` for normal operation |
+| `contributing-guide` | string | Optional. Path of the repo's contributing guide. Default `CONTRIBUTING.md` |
+| `protected-branches` | string | Optional. Comma-separated branch patterns that need an explicit, per-PR approval to merge into. Default `release/*` |
+| `review-rules` | string | Optional. Path of the project's review rules file used by `pr-review`. Default `.memory/review-rules.md` |
+| `review-records` | string | Optional. Folder where `pr-review` stores one review record file per month, or `none`. Default `.memory/reviews/` |
 | `created` | ISO date | When this file was first created |
 | `last-updated` | ISO date | When this file was last modified |
+
+The four optional review fields may be left out; `pr-review` then uses the defaults. Never drop them when rewriting the file.
 
 ## Free-Form Sections
 
@@ -42,6 +48,10 @@ tracker-repo: ""
 execution: background
 git-platform: ghe
 migration-mode: false
+contributing-guide: docs/CONTRIBUTING.md
+protected-branches: "release/*, hotfix/*"
+review-rules: .memory/review-rules.md
+review-records: .memory/reviews/
 created: 2025-11-10
 last-updated: 2026-03-18
 ---

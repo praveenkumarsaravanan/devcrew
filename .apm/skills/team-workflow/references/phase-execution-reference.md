@@ -84,6 +84,8 @@ Implementation checks:
 
 ## Phase 4: Review
 
+Phase 4 reviews the change this workflow just implemented. A standalone "Review this PR" request (a PR or MR link or number) is not Phase 4: route it to the `pr-review` skill and the `pr-reviewer` agent, which read the ticket, the target branch head and the repo's rules, and act on the PR only with the human's approval.
+
 Quick fixes use inline lightweight review.
 
 Standard and full-feature work use isolated review subagents:

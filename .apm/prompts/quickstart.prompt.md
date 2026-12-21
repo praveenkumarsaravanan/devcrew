@@ -47,7 +47,8 @@ For tasks that have a dedicated skill, use it directly instead of Engineering Fl
 
 | I want to... | Use this | Type |
 |---|---|---|
-| Review a pull request | `code-review` | Skill |
+| Review a pull request (any git host) | `pr-review` | Skill |
+| Review a diff or audit code | `code-review` | Skill |
 | Write tests for existing code | `testing` | Skill |
 | Debug an error in dev/staging | `debugging` | Skill |
 | Design an API | `api-design` | Skill |
@@ -91,7 +92,8 @@ These are never automatic. Invoke them when you're ready:
 
 - "Fix the login bug" → DevCrew Engineering Flow (quick fix)
 - "Build a new search feature" → DevCrew Engineering Flow (full feature)
-- "Review this PR" → `code-review` (standalone)
+- "Review this PR" → `pr-review` (standalone)
+- "Review this diff" → `code-review` (standalone)
 - "Write tests for the user service" → `testing` (standalone)
 
 **Prompts** are invoked via slash commands (Cmd+/ in Cursor):

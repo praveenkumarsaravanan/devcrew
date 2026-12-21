@@ -34,7 +34,7 @@ Before any detection, check for persisted project configuration:
    > "Using **[discipline]** project with **[tracker]** tracker, **[execution]** execution, **[git-platform]**. Change? [y/N]"
    - If the user confirms (or presses Enter), return the stored values and **skip all detection steps**.
    - If the user requests a change, proceed with the relevant detection steps to update only the changed values.
-3. **If not found:** Proceed with Step 1 through Step 8. After all detection completes, call the `memory-management` skill to persist results to `.project-context.md`.
+3. **If not found:** Proceed with Step 1 through Step 9. After all detection completes, call the `memory-management` skill to persist results to `.project-context.md`.
 
 ### Step 1: Check for Explicit User Context
 
@@ -176,6 +176,19 @@ Detect the git hosting platform from the remote URL:
 
 Store as: `git-platform: github | ghe | gitlab | bitbucket | azure-repos`
 
+### Step 9: Review Configuration (Optional)
+
+These fields are optional and used by the `pr-review` skill. Detect them without asking; store a field only when its value differs from the default or the user states it.
+
+| Field | How to detect | Default when absent |
+|-------|---------------|---------------------|
+| `contributing-guide` | First match of `CONTRIBUTING.md`, `docs/CONTRIBUTING.md`, `.github/CONTRIBUTING.md`, `.gitlab/CONTRIBUTING.md`, or a contributing section the README or agent docs point to | `CONTRIBUTING.md` |
+| `protected-branches` | Branch patterns the team treats as release lines (ask only if the user mentions release branches or branch protection) | `release/*` |
+| `review-rules` | Path of the project's review rules file, if one exists | `.memory/review-rules.md` |
+| `review-records` | Folder of monthly review record files, if one exists; `none` when the team keeps no records | `.memory/reviews/` |
+
+Store as: `contributing-guide: <path>`, `protected-branches: "<pattern>[, <pattern>]"`, `review-rules: <path>`, `review-records: <folder> | none`
+
 ## Output
 
 Report the classification using this format:
@@ -194,6 +207,7 @@ Report the classification using this format:
 **Task tracker:** [github-issues | jira | linear | azure-devops | none]
 **Execution mode:** [local | background | async | manual]
 **Git platform:** [github | ghe | gitlab | bitbucket | azure-repos]
+**Review configuration (optional):** [contributing guide path, protected branch patterns, review rules path, review records folder — or defaults]
 **Context source:** [.project-context.md (persisted) | fresh detection]
 ```
 
@@ -225,9 +239,10 @@ After classification, the platform values are used by downstream skills:
 
 | Value | Used by |
 |-------|---------|
-| `tracker` | `/spec-to-issues` to create tasks in the correct system |
+| `tracker` | `/spec-to-issues` to create tasks in the correct system; `pr-review` to read the ticket behind a pull request |
 | `execution` | `team-workflow` Phase 3 to select the implementation strategy |
-| `git-platform` | `project-bootstrap` and `pull-request` for platform-specific operations |
+| `git-platform` | `project-bootstrap` and `pull-request` for platform-specific operations; `pr-review` to pick the host commands |
+| `contributing-guide`, `protected-branches`, `review-rules`, `review-records` | `pr-review` to check a PR against the repo's rules, guard protected branches, load the project's review rules, and store review records |
 | AWS platform signals | `aws-application-development`, `/aws-architecture-review`, `/devops-plan`, and `/monitoring-plan` |
 | IaC/image signals | `infrastructure-as-code`, `image-build`, `/iac-review`, `/devops-plan`, and `/release-readiness` |
 | Data feed/mapping signals | `data-ingestion`, `data-mapping-validation`, `operational-feed-runbook`, `/data-ingestion-design`, `/mapping-review`, `/feed-runbook`, and `/data-quality-plan` |
@@ -258,5 +273,6 @@ After classification, the platform values are used by downstream skills:
 - **`fhir-health-interop`** — Use when FHIR, HL7 Implementation Guides, StructureDefinitions, SMART on FHIR, **CRD / DTR / PAS**, or `.fhir/ai-bundles` signals are detected. CRD/DTR/PAS work maps to the Da Vinci stack in `fhir-health-interop` (R4 + US Core STU9 + HRex + workflow IGs).
 - **`regulated-data-handling`** — Use when sensitive fields, regulated data, synthetic/de-identified fixtures, audit, redaction, retention, or privacy signals are detected.
 - **`code-review`** — For standalone reviews, the classification determines whether to apply backend checks, frontend checks, or both.
+- **`pr-review`** — Uses the git platform, tracker, and optional review configuration to review a pull request on any host.
 - **`memory-management`** — After detection completes, this skill persists the results to `.project-context.md` so future runs skip detection.
 - **`spec-templates`** — Uses the discipline classification to select the appropriate spec template.

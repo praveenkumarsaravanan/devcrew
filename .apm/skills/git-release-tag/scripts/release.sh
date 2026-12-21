@@ -250,9 +250,30 @@ fi
 
 ok "Updated apm.yml → $NEXT_VERSION"
 
+# ── Update skill version stamps ───────────────────────────────────────────────
+# Skills that stamp their output (e.g. pr-review) carry the package version as
+# `metadata.version` in their SKILL.md frontmatter. Keep it equal to apm.yml.
+
+STAMPED_FILES=()
+for skill_file in .apm/skills/*/SKILL.md; do
+  [[ -f "$skill_file" ]] || continue
+  if grep -qE '^  version: "[^"]*"$' "$skill_file" && grep -qE '^metadata:' "$skill_file"; then
+    if [[ "$(uname)" == "Darwin" ]]; then
+      sed -i '' "s/^  version: \"[^\"]*\"$/  version: \"${NEXT_VERSION}\"/" "$skill_file"
+    else
+      sed -i "s/^  version: \"[^\"]*\"$/  version: \"${NEXT_VERSION}\"/" "$skill_file"
+    fi
+    STAMPED_FILES+=("$skill_file")
+    ok "Updated version stamp in $skill_file → $NEXT_VERSION"
+  fi
+done
+
 # ── Commit ────────────────────────────────────────────────────────────────────
 
 git add "$APM_YML"
+if [[ ${#STAMPED_FILES[@]} -gt 0 ]]; then
+  git add "${STAMPED_FILES[@]}"
+fi
 if [[ -n "$TICKET" ]]; then
   git commit -m "chore(release): ${TICKET}, bump version to ${NEXT_VERSION}"
 else
