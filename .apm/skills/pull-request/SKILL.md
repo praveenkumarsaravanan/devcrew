@@ -269,16 +269,28 @@ git push -u origin HEAD
 # github / ghe
 gh pr create --base <base> --title "<title>" --body-file pr-body.md
 
-# gitlab
+# gitlab — from the platform's documentation, not run against a live account
 glab mr create --target-branch <base> --title "<title>" --description "$(cat pr-body.md)" --yes
 
-# azure-repos — description limit is 4,000 characters, see below
+# azure-repos — from the platform's documentation, not run against a live account
+# Prepare pr-description.md first (4,000-character limit, see below).
 az repos pr create --target-branch <base> --title "<title>" --description "$(cat pr-description.md)"
 ```
 
-**Azure Repos limits a PR description to 4,000 characters.** Count first (`wc -m < pr-body.md`). If the body is longer, do not let the call fail and do not cut it blindly: create the PR with a shortened description (Summary, Ticket, Discrepancies, failed test-plan items) that ends with a pointer to the full text, and post the full body as the first comment on the PR. The exact steps are in [platform-commands.md](references/platform-commands.md). Apply the same rule on any platform that rejects a description for length.
+**Azure Repos limits a PR description to 4,000 characters**, so on `azure-repos` the description is sent from a second file, `pr-description.md`. Always create that file before running `az repos pr create` or `az repos pr update` — an absent file would produce a PR with an empty description. Count first:
 
-For `bitbucket`, and for `azure-repos` without the Azure CLI, use the configured MCP server or the REST call in [platform-commands.md](references/platform-commands.md). Delete `pr-body.md` afterwards — do not commit it.
+```bash
+wc -m < pr-body.md
+```
+
+- **4,000 characters or fewer:** `cp pr-body.md pr-description.md`.
+- **More than 4,000:** do not let the call fail and do not cut the text blindly. Write a shortened `pr-description.md` (Summary, Ticket, Discrepancies, failed test-plan items, under 4,000 characters) that ends with a pointer to the full text, create the PR with it, and post the full `pr-body.md` as the first comment on the PR, as a closed thread so it does not block completion. The exact steps are in [platform-commands.md](references/platform-commands.md).
+
+Apply the same rule on any platform that rejects a description for length.
+
+**Commands that have not been run.** The create and update commands for GitLab, Bitbucket and Azure Repos in this skill and in [platform-commands.md](references/platform-commands.md) are from the platform's documentation, not run against a live account. If one fails, check the tool's `--help` or the platform's API reference and adjust rather than retrying, and tell the user which command needed correcting.
+
+For `bitbucket`, and for `azure-repos` without the Azure CLI, use the configured MCP server or the REST call in [platform-commands.md](references/platform-commands.md). Delete `pr-body.md` (and `pr-description.md`) afterwards — do not commit them.
 
 **Title.** Follow the repository's contributing guide if it defines a PR title format. Otherwise use the commit convention from the `commit-message` skill — `<type>(<scope>): <ticket>, <short description>` — because squash merges use the PR title as the commit message.
 
@@ -301,7 +313,7 @@ If a PR exists, after pushing the new commits:
 1. **Re-gather context** — run the same diff and log commands from Step 2 against the full PR range (all commits from base to HEAD, not just the new ones).
 2. **Re-run ticket validation** — repeat Step 5 to check for new discrepancies introduced by the latest changes.
 3. **Update the description** — revise the Summary, Changes, Testing, and Discrepancies sections (or the repository template's equivalents) to cover the entire PR scope. Do not just append — rewrite sections so the description reads as a coherent whole.
-4. **Update the PR** — `gh pr edit <number> --body-file pr-body.md`, `glab mr update <number> --description "$(cat pr-body.md)"`, `az repos pr update --id <number> --description "$(cat pr-description.md)"` (4,000-character limit — see Step 9), or the MCP/REST equivalent.
+4. **Update the PR** — `gh pr edit <number> --body-file pr-body.md`, `glab mr update <number> --description "$(cat pr-body.md)"`, `az repos pr update --id <number> --description "$(cat pr-description.md)"` (recreate `pr-description.md` from the new body first, as in Step 9), or the MCP/REST equivalent. The GitLab and Azure Repos forms are from the platform's documentation, not run against a live account.
 5. **Update the title** if the scope or type of change has shifted (e.g., a `docs` PR that now includes a `fix`).
 
 ## Guardrails

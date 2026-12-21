@@ -169,6 +169,8 @@ apm install && apm run postinstall
 
 `apm compile` only writes the compiled instructions (`AGENTS.md`, `CLAUDE.md`). `apm install` deploys the skills, agents, rules, hooks and commands for every target in `apm.yml` (`.agents/skills/`, `.cursor/`, `.claude/`, `.github/`, `.codex/`), and `apm run postinstall` adds what APM does not: the Codex hook script (`.codex/hooks/security-pre-tool.sh`), the Codex MCP servers (`.codex/config.toml`), and Cursor command de-duplication. None of that output is committed, so a fresh clone has no deployed tooling until you run these.
 
+**Existing clones:** `.agents/` and `.codex/` used to be committed and are removed by the change that stopped tracking them. After pulling it, rerun `apm install && apm run postinstall`, or the Codex secret guard (`.codex/hooks/`) and Codex MCP config (`.codex/config.toml`) are gone from your checkout.
+
 ### Development Workflow
 
 1. Create a feature branch: `git checkout -b feat/ISSUE-123-add-new-skill`

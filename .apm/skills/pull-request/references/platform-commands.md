@@ -31,8 +31,10 @@ States: `OPEN`, `MERGED`, `CLOSED`.
 For self-managed GitLab: `glab auth login --hostname <git-host>`.
 
 ```bash
-glab mr list --source-branch <branch> --all --output json      # MRs for the branch, any state
+glab mr list --source-branch <branch> --all --output json      # MRs for the branch, any state (run read-only)
 glab mr view --output json                                     # the open MR for the current branch
+
+# Create, update, CI status — from the platform's documentation, not run against a live account:
 glab mr create --target-branch <base> --title "<title>" --description "$(cat pr-body.md)" --yes
 glab mr update <number> --title "<title>" --description "$(cat pr-body.md)"
 glab ci status
@@ -50,33 +52,35 @@ Bitbucket has no first-party CLI. Use a Bitbucket MCP server if one is configure
 | ---------- | -------------- |
 | Repository, project, or workspace **access token** | `-H "Authorization: Bearer $BITBUCKET_TOKEN"` |
 | Atlassian **API token** (user-scoped) | `-u "<atlassian-account-email>:$BITBUCKET_API_TOKEN"` (HTTP Basic; the user is the account email, not the Bitbucket username) |
-| **App password** (legacy, being retired by Atlassian) | `-u "<bitbucket-username>:$BITBUCKET_APP_PASSWORD"` (HTTP Basic) |
 
-A Bearer header with an app password is rejected with 401.
+App passwords are not listed: Atlassian stopped issuing them on September 9, 2025 and they stopped working on June 9, 2026. Replace one with an API token.
+
+Both authentication forms are from the platform's documentation, not run against a live account.
 
 Bitbucket Cloud (`api.bitbucket.org`):
 
 ```bash
 AUTH=(-H "Authorization: Bearer $BITBUCKET_TOKEN")     # or: AUTH=(-u "<user>:$SECRET") — see the table
 
-# Find a PR for the branch, in any state
+# Find a PR for the branch, in any state (run read-only against a public repository)
 curl -s "${AUTH[@]}" \
   "https://api.bitbucket.org/2.0/repositories/<workspace>/<repo>/pullrequests?q=source.branch.name=%22<branch>%22&state=OPEN&state=MERGED&state=DECLINED&state=SUPERSEDED"
 
-# Create
+# Create — from the platform's documentation, not run against a live account
 jq -n --arg t "<title>" --rawfile d pr-body.md \
   '{title:$t, description:$d, source:{branch:{name:"<branch>"}}, destination:{branch:{name:"<base>"}}}' |
 curl -s -X POST "${AUTH[@]}" -H "Content-Type: application/json" \
   -d @- "https://api.bitbucket.org/2.0/repositories/<workspace>/<repo>/pullrequests"
 
-# Update: PUT the same shape (title, description) to .../pullrequests/<number>
+# Update — from the platform's documentation, not run against a live account:
+# PUT the same shape (title, description) to .../pullrequests/<number>
 ```
 
 Bitbucket Data Center uses a different API (`https://<git-host>/rest/api/latest/projects/<project>/repos/<repo>/pull-requests`, with `fromRef`/`toRef` objects). Check the instance's REST documentation before calling it.
 
 ## azure-repos — MCP server, `az repos`, or REST
 
-Use an Azure DevOps MCP server if one is configured. Otherwise use the Azure CLI:
+Use an Azure DevOps MCP server if one is configured. Otherwise use the Azure CLI. Every command in this section is from the platform's documentation, not run against a live account (flags were checked against `--help`):
 
 ```bash
 az extension add --name azure-devops          # once
@@ -94,15 +98,17 @@ az repos pr update --id <number> --title "<title>" --description "$(cat pr-descr
 wc -m < pr-body.md        # character count of the full description
 ```
 
-- **4,000 or fewer:** use `pr-body.md` as `pr-description.md` unchanged.
+- **4,000 or fewer:** copy it unchanged — `cp pr-body.md pr-description.md`.
 - **More than 4,000:** write a shortened `pr-description.md` that stays under 4,000 characters and keeps, in this order: Summary, Ticket, Discrepancies, and the ❌ lines of the test plan. End it with the line `Full description: see the first comment on this pull request.` Create the PR with the short description, then post the complete `pr-body.md` as the first comment thread:
 
   ```bash
-  jq -n --rawfile c pr-body.md '{comments:[{parentCommentId:0, content:$c, commentType:1}], status:1}' > thread.json
+  jq -n --rawfile c pr-body.md '{comments:[{parentCommentId:0, content:$c, commentType:1}], status:4}' > thread.json
   az devops invoke --area git --resource pullRequestThreads \
     --route-parameters project=<project> repositoryId=<repo> pullRequestId=<number> \
     --http-method POST --in-file thread.json --api-version 7.1
   ```
+
+  `status: 4` creates the thread as **closed**. An active thread (`status: 1`) would count as an unresolved comment and block completion of the PR under a "comment resolution" branch policy.
 
   (REST: `POST https://dev.azure.com/<org>/<project>/_apis/git/repositories/<repo>/pullRequests/<number>/threads?api-version=7.1`.) On later updates, rewrite both the short description and the comment. Delete `pr-description.md` and `thread.json` afterwards.
 
@@ -118,10 +124,10 @@ REST fallback: `POST https://dev.azure.com/<org>/<project>/_apis/git/repositorie
 | -------- | -------- | ------- |
 | github / ghe | All four commands, against a live repository | — |
 | gitlab | Flags checked against `glab` 1.140.0 `--help`; `glab mr list --source-branch … --all --output json` run read-only against a public project | `glab mr create`, `glab mr update`, `glab ci status`, `glab mr view` (need an authenticated project) |
-| bitbucket | The find-PR query, read-only, unauthenticated, against a public repository | Create, update, and all three authentication forms |
-| azure-repos | Flags checked against the `azure-devops` extension's `--help` | Every command (needs an Azure DevOps organization) |
+| bitbucket | The find-PR query, read-only, unauthenticated, against a public repository | Create, update, and both authentication forms |
+| azure-repos | Flags checked against the `azure-devops` extension's `--help` | Every command, including the full-text comment thread (needs an Azure DevOps organization) |
 
-Treat an unverified command as documentation-derived: if it fails, read the tool's `--help` and adjust rather than retrying.
+Every command in the "Not run" column is from the platform's documentation, not run against a live account, and is labelled so where it appears above. If one fails, read the tool's `--help` or the platform's API reference and adjust rather than retrying; report the corrected command so this file can be updated.
 
 ## State mapping
 
