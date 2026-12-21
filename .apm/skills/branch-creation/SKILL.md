@@ -91,6 +91,8 @@ Branch from the latest base branch — the repository's default branch unless th
 
 ```bash
 base=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD | sed 's|^origin/||')
+# origin/HEAD is missing in some clones — ask the remote instead:
+[ -n "$base" ] || base=$(git remote show origin | sed -n 's/.*HEAD branch: //p')
 git fetch origin "$base"
 git checkout -b <type>/<ticket>-<short-description> "origin/$base"
 ```

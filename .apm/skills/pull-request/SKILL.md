@@ -270,11 +270,13 @@ git push -u origin HEAD
 gh pr create --base <base> --title "<title>" --body-file pr-body.md
 
 # gitlab
-glab mr create --target-branch <base> --title "<title>" --description "$(cat pr-body.md)"
+glab mr create --target-branch <base> --title "<title>" --description "$(cat pr-body.md)" --yes
 
-# azure-repos
-az repos pr create --target-branch <base> --title "<title>" --description "$(cat pr-body.md)"
+# azure-repos — description limit is 4,000 characters, see below
+az repos pr create --target-branch <base> --title "<title>" --description "$(cat pr-description.md)"
 ```
+
+**Azure Repos limits a PR description to 4,000 characters.** Count first (`wc -m < pr-body.md`). If the body is longer, do not let the call fail and do not cut it blindly: create the PR with a shortened description (Summary, Ticket, Discrepancies, failed test-plan items) that ends with a pointer to the full text, and post the full body as the first comment on the PR. The exact steps are in [platform-commands.md](references/platform-commands.md). Apply the same rule on any platform that rejects a description for length.
 
 For `bitbucket`, and for `azure-repos` without the Azure CLI, use the configured MCP server or the REST call in [platform-commands.md](references/platform-commands.md). Delete `pr-body.md` afterwards — do not commit it.
 
@@ -292,14 +294,14 @@ After the PR is created:
 
 When committing to a branch that already has an open PR, the PR description must be revisited and updated to reflect the new changes. Stale descriptions mislead reviewers.
 
-**Detection:** Before any push to a branch, check for an existing open PR with the platform tool from Step 1 (`gh pr view`, `glab mr view`, `az repos pr list --source-branch <branch>`, or the MCP/REST equivalent).
+**Detection:** Before any push to a branch, check for an existing open PR with the platform tool from Step 1 (`gh pr view`, `glab mr list --source-branch <branch> --all`, `az repos pr list --source-branch <branch> --status all`, or the MCP/REST equivalent).
 
 If a PR exists, after pushing the new commits:
 
 1. **Re-gather context** — run the same diff and log commands from Step 2 against the full PR range (all commits from base to HEAD, not just the new ones).
 2. **Re-run ticket validation** — repeat Step 5 to check for new discrepancies introduced by the latest changes.
 3. **Update the description** — revise the Summary, Changes, Testing, and Discrepancies sections (or the repository template's equivalents) to cover the entire PR scope. Do not just append — rewrite sections so the description reads as a coherent whole.
-4. **Update the PR** — `gh pr edit <number> --body-file pr-body.md`, `glab mr update <number> --description "$(cat pr-body.md)"`, `az repos pr update --id <number> --description "$(cat pr-body.md)"`, or the MCP/REST equivalent.
+4. **Update the PR** — `gh pr edit <number> --body-file pr-body.md`, `glab mr update <number> --description "$(cat pr-body.md)"`, `az repos pr update --id <number> --description "$(cat pr-description.md)"` (4,000-character limit — see Step 9), or the MCP/REST equivalent.
 5. **Update the title** if the scope or type of change has shifted (e.g., a `docs` PR that now includes a `fix`).
 
 ## Guardrails
