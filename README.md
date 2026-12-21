@@ -121,17 +121,20 @@ Then run:
 apm install
 ```
 
-`apm install` deploys the skills, agents, instructions, hooks, and prompts for the targets in your `apm.yml` — including the Cursor commands (`.cursor/commands/`), verified with APM 0.18. If your APM release does not create `.cursor/commands/`, upgrade APM or run the post-install script below.
+`apm install` deploys the skills, agents, instructions, hooks, and prompts for the targets in your `apm.yml` — including the Cursor commands (`.cursor/commands/`), tested on APM 0.18.0. If your APM release does not create `.cursor/commands/`, upgrade APM or run the post-install script below.
 
 **What a dependency cannot give you.** APM does not expose a dependency's `scripts:` to the consuming project (`apm run init-context` only works inside the DevCrew repo), and it does not run a dependency's scripts during install. Two manual steps cover the difference — both run from your project root:
 
 ```sh
-# 1. Create .project-context.md and .memory.md (one step; --yes skips the prompts)
+# 1. Create .project-context.md and .memory.md (one step; --yes skips the prompts,
+#    and options such as --tracker jira --git-platform gitlab set values; see --help)
 bash .agents/skills/memory-management/scripts/bootstrap.sh
 
 # 2. Optional: remove Cursor commands that duplicate a skill, and install Codex-native hooks
 bash apm_modules/<org>/devcrew/scripts/post-install.sh
 ```
+
+Step 2 also removes a project-level Cursor command when a command of the same name already exists in `~/.cursor/commands/` (from a global install), so the palette does not list it twice. The global copy keeps working.
 
 Step 1 is optional if you use an AI agent: the first Engineering Flow run creates both files when they are missing. On Claude-only installs the script is under `.claude/skills/` instead of `.agents/skills/`. In step 2, `<org>` is the owner segment of the DevCrew URL in your `apm.yml`.
 
@@ -161,7 +164,10 @@ git clone https://github.com/praveenkumarsaravanan/devcrew.git
 cd devcrew
 apm run setup
 apm compile
+apm install && apm run postinstall
 ```
+
+`apm compile` only writes the compiled instructions (`AGENTS.md`, `CLAUDE.md`). `apm install` deploys the skills, agents, rules, hooks and commands for every target in `apm.yml` (`.agents/skills/`, `.cursor/`, `.claude/`, `.github/`, `.codex/`), and `apm run postinstall` adds what APM does not: the Codex hook script (`.codex/hooks/security-pre-tool.sh`), the Codex MCP servers (`.codex/config.toml`), and Cursor command de-duplication. None of that output is committed, so a fresh clone has no deployed tooling until you run these.
 
 ### Development Workflow
 
