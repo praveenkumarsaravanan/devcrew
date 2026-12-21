@@ -14,7 +14,16 @@ if is_global "$@"; then
   CODEX_DIR="$HOME/.codex"
   SCOPE="user"
 else
-  CODEX_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/.codex"
+  # Project root: DEVCREW_PROJECT_ROOT, else the directory above apm_modules
+  # when installed as a dependency, else this repository.
+  PACKAGE_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+  if [[ -n "${DEVCREW_PROJECT_ROOT:-}" ]]; then
+    CODEX_DIR="$DEVCREW_PROJECT_ROOT/.codex"
+  elif [[ "$PACKAGE_ROOT" == */apm_modules/* ]]; then
+    CODEX_DIR="${PACKAGE_ROOT%%/apm_modules/*}/.codex"
+  else
+    CODEX_DIR="$PACKAGE_ROOT/.codex"
+  fi
   SCOPE="project"
 fi
 

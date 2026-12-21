@@ -4,7 +4,9 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-TARGETS="${DEVCREW_TARGETS:-cursor,claude,codex}"
+# Same targets as apm.yml. Override with DEVCREW_TARGETS (comma-separated),
+# e.g. DEVCREW_TARGETS=cursor,claude to skip tools you do not use.
+TARGETS="${DEVCREW_TARGETS:-copilot,cursor,claude,codex}"
 
 info()  { printf "\033[1;34m▸ %s\033[0m\n" "$1"; }
 ok()    { printf "\033[1;32m✓ %s\033[0m\n" "$1"; }
@@ -53,6 +55,9 @@ check() {
 check "Cursor commands" test -d "$HOME/.cursor/commands"
 check "Cursor hooks" test -f "$HOME/.cursor/hooks.json"
 check "Claude agents dir" test -d "$HOME/.claude/agents" -o -d "$HOME/.claude"
+if [[ ",$TARGETS," == *",copilot,"* ]]; then
+  check "Copilot agents" test -d "$HOME/.copilot/agents"
+fi
 check "Codex hooks" test -f "$HOME/.codex/hooks.json"
 check "Codex hook script" test -x "$HOME/.codex/hooks/security-pre-tool.sh"
 check "Shared skills (triage)" test -f "$HOME/.agents/skills/triage/SKILL.md"
@@ -70,7 +75,7 @@ else
 fi
 
 echo ""
-echo "  Skills/agents:  ~/.agents/skills/, ~/.cursor/agents/, ~/.claude/"
+echo "  Skills/agents:  ~/.agents/skills/, ~/.cursor/agents/, ~/.claude/, ~/.copilot/"
 echo "  Commands:       ~/.cursor/commands/"
 echo "  Cursor hooks:   ~/.cursor/hooks.json"
 echo "  Codex hooks:    ~/.codex/hooks.json"

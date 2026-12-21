@@ -1,15 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Bootstraps a minimal .project-context.md in the consumer project.
-# Runs during `apm install` (via scripts.setup) or manually.
-# The AI agent enriches this file later with conversational detail.
+# Bootstraps a minimal .project-context.md in the current directory (the
+# project root). APM does not run package scripts during `apm install`, so run
+# this manually — usually through bootstrap.sh in this directory.
+# The AI agent enriches the file later with conversational detail.
+#
+# Interactive on a terminal. With --yes, or when stdin is not a terminal, it
+# writes detected defaults without prompting.
 
 CONTEXT_FILE=".project-context.md"
 
 info()  { printf "\033[1;34m▸ %s\033[0m\n" "$1"; }
 ok()    { printf "\033[1;32m✓ %s\033[0m\n" "$1"; }
 warn()  { printf "\033[1;33m⚠ %s\033[0m\n" "$1"; }
+
+ASSUME_YES=0
+for arg in "$@"; do
+  [[ "$arg" == "--yes" || "$arg" == "-y" ]] && ASSUME_YES=1
+done
+[[ -t 0 ]] || ASSUME_YES=1
+
+# ask <variable> <prompt> — reads an answer, or leaves the variable empty when
+# running non-interactively so the caller's default applies.
+ask() {
+  local __var="$1" __reply=""
+  if [[ $ASSUME_YES -eq 0 ]]; then
+    read -rp "$2" __reply || true
+  fi
+  printf -v "$__var" '%s' "$__reply"
+}
 
 # ── Skip if already exists ───────────────────────────────────────────────────
 
@@ -66,18 +86,19 @@ DISCIPLINE=$(detect_discipline)
 info "Setting up project context (.project-context.md)"
 echo ""
 
-read -rp "  Project name [$DEFAULT_NAME]: " PROJECT_NAME
+ask PROJECT_NAME "  Project name [$DEFAULT_NAME]: "
 PROJECT_NAME="${PROJECT_NAME:-$DEFAULT_NAME}"
 
 if [[ -n "$DISCIPLINE" ]]; then
-  read -rp "  Discipline — detected: $DISCIPLINE [backend/frontend/fullstack/infrastructure]: " DISC_INPUT
+  ask DISC_INPUT "  Discipline — detected: $DISCIPLINE [backend/frontend/fullstack/infrastructure]: "
   DISCIPLINE="${DISC_INPUT:-$DISCIPLINE}"
 else
-  read -rp "  Discipline [backend/frontend/fullstack/infrastructure]: " DISCIPLINE
-  DISCIPLINE="${DISCIPLINE:-backend}"
+  ask DISCIPLINE "  Discipline [backend/frontend/fullstack/infrastructure]: "
+  # Non-interactive: leave unknown values empty for the agent to detect.
+  [[ $ASSUME_YES -eq 1 ]] || DISCIPLINE="${DISCIPLINE:-backend}"
 fi
 
-read -rp "  Stack (e.g., 'Java 21, Spring Boot 3.3, PostgreSQL 16'): " STACK
+ask STACK "  Stack (e.g., 'Java 21, Spring Boot 3.3, PostgreSQL 16'): "
 STACK="${STACK:-}"
 
 echo ""
@@ -87,7 +108,7 @@ echo "    2) jira"
 echo "    3) linear"
 echo "    4) azure-devops"
 echo "    5) none"
-read -rp "  Choose [1-5, default=5]: " TRACKER_CHOICE
+ask TRACKER_CHOICE "  Choose [1-5, default=5]: "
 case "${TRACKER_CHOICE:-5}" in
   1) TRACKER="github-issues" ;;
   2) TRACKER="jira" ;;
@@ -99,10 +120,14 @@ esac
 TRACKER_KEY=""
 TRACKER_REPO=""
 if [[ "$TRACKER" == "jira" ]]; then
-  read -rp "  Jira project key (e.g., PROJ): " TRACKER_KEY
+  ask TRACKER_KEY "  Jira project key (e.g., PROJ): "
+elif [[ "$TRACKER" == "linear" ]]; then
+  ask TRACKER_KEY "  Linear team key (e.g., ENG): "
+elif [[ "$TRACKER" == "azure-devops" ]]; then
+  ask TRACKER_KEY "  Azure DevOps project name: "
 elif [[ "$TRACKER" == "github-issues" ]]; then
-  DEFAULT_REPO=$(git remote get-url origin 2>/dev/null | sed 's/.*github\.com[:/]\(.*\)\.git/\1/' || echo "")
-  read -rp "  GitHub repo for issues [$DEFAULT_REPO]: " TRACKER_REPO
+  DEFAULT_REPO=$(git remote get-url origin 2>/dev/null | sed -E 's#^(https?://|ssh://)?(git@)?[^/:]+[:/]##; s#\.git$##' || echo "")
+  ask TRACKER_REPO "  GitHub repo for issues [$DEFAULT_REPO]: "
   TRACKER_REPO="${TRACKER_REPO:-$DEFAULT_REPO}"
 fi
 
@@ -112,7 +137,7 @@ echo "    1) local      — subagents in current IDE"
 echo "    2) background — Cursor Background Agents / Claude Code --background"
 echo "    3) async      — decompose into tracker tasks"
 echo "    4) manual     — produce plan only"
-read -rp "  Choose [1-4, default=1]: " EXEC_CHOICE
+ask EXEC_CHOICE "  Choose [1-4, default=1]: "
 case "${EXEC_CHOICE:-1}" in
   2) EXECUTION="background" ;;
   3) EXECUTION="async" ;;
@@ -121,11 +146,11 @@ case "${EXEC_CHOICE:-1}" in
 esac
 
 if [[ -n "$GIT_PLATFORM" ]]; then
-  read -rp "  Git platform — detected: $GIT_PLATFORM [github/ghe/gitlab/bitbucket/azure-repos]: " GP_INPUT
+  ask GP_INPUT "  Git platform — detected: $GIT_PLATFORM [github/ghe/gitlab/bitbucket/azure-repos]: "
   GIT_PLATFORM="${GP_INPUT:-$GIT_PLATFORM}"
 else
-  read -rp "  Git platform [github/ghe/gitlab/bitbucket/azure-repos]: " GIT_PLATFORM
-  GIT_PLATFORM="${GIT_PLATFORM:-github}"
+  ask GIT_PLATFORM "  Git platform [github/ghe/gitlab/bitbucket/azure-repos]: "
+  [[ $ASSUME_YES -eq 1 ]] || GIT_PLATFORM="${GIT_PLATFORM:-github}"
 fi
 
 # ── Write file ───────────────────────────────────────────────────────────────

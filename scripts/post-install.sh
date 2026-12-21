@@ -1,13 +1,32 @@
 #!/usr/bin/env bash
-# Post-install workarounds after `apm install`:
-# - Copy .prompt.md files to .cursor/commands/ (APM gap)
-# - Deploy Codex-native command hooks (APM deploys Cursor prompt hooks to Codex)
+# Post-install fix-ups after `apm install`. APM does not run package scripts
+# during install, so invoke this explicitly:
+#   - in the DevCrew repo:      apm run postinstall
+#   - in a consuming project:   bash apm_modules/<org>/devcrew/scripts/post-install.sh
+#
+# What it does:
+# - Cursor commands: copies .prompt.md files to .cursor/commands/ (needed on APM
+#   releases that do not deploy Cursor commands; harmless on ones that do) and
+#   removes commands that duplicate a skill of the same name or a global command.
+# - Codex: deploys Codex-native command hooks (APM copies Cursor-format hooks).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+PACKAGE_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-SOURCE_DIR="$PROJECT_ROOT/.apm/prompts"
+# The project being set up. When this package is installed as a dependency it
+# lives under <project>/apm_modules/..., so the project is the directory above
+# apm_modules; otherwise it is this repository. DEVCREW_PROJECT_ROOT overrides.
+if [[ -n "${DEVCREW_PROJECT_ROOT:-}" ]]; then
+  PROJECT_ROOT="$DEVCREW_PROJECT_ROOT"
+elif [[ "$PACKAGE_ROOT" == */apm_modules/* ]]; then
+  PROJECT_ROOT="${PACKAGE_ROOT%%/apm_modules/*}"
+else
+  PROJECT_ROOT="$PACKAGE_ROOT"
+fi
+export DEVCREW_PROJECT_ROOT="$PROJECT_ROOT"
+
+SOURCE_DIR="$PACKAGE_ROOT/.apm/prompts"
 USER_CURSOR_DIR="$HOME/.cursor"
 PROJECT_CURSOR_DIR="$PROJECT_ROOT/.cursor"
 
@@ -41,7 +60,7 @@ if [[ -d "$SOURCE_DIR" ]]; then
       filename="${name}.md"
 
       # Skills with the same name are already slash-invokable via .agents/skills/.
-      if [[ -f "$PROJECT_ROOT/.apm/skills/${name}/SKILL.md" ]]; then
+      if [[ -f "$PACKAGE_ROOT/.apm/skills/${name}/SKILL.md" ]]; then
         rm -f "$TARGET_DIR/$filename"
         skipped=$((skipped + 1))
         continue
