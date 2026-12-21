@@ -30,7 +30,7 @@ Team packages (Tier 2) sit between root DevCrew (Tier 1) and individual projects
 Tier 1: Root DevCrew (universal) → Tier 2: Team Package (team standards) → Tier 3: Project (project-specific)
 ```
 
-APM resolves primitives by path. A team package can override any DevCrew primitive by mirroring the file path under its own `.apm/` directory. Projects inherit from both tiers, with project-local overrides taking highest precedence.
+A team package can override any DevCrew primitive by mirroring the file path under its own `.apm/` directory. Projects inherit from both tiers, with project-local overrides taking highest precedence. Between two dependencies APM keeps the file from the shallower package (or, at equal depth, the one declared first), so the team package must depend on DevCrew — see `team-package-guide.md` for the exact rules and the APM version they need.
 
 ## Workflow
 
@@ -58,7 +58,7 @@ Present the two options:
 Ask for:
 1. Team name (kebab-case, e.g., `payments-team`, `platform-team`)
 2. Primary domain (e.g., "payment processing", "platform infrastructure", "mobile apps")
-3. DevCrew version to pin (for separate repo only — monorepo inherits the parent version)
+3. DevCrew version to pin
 
 ### Step 4: Scaffold the Package
 
@@ -94,14 +94,8 @@ teams/<team-name>/
 
 **Generate `apm.yml`:**
 
-- **Monorepo:**
-  ```yaml
-  name: <team-name>-standards
-  version: "1.0.0"
-  description: "Team standards for <team-name>"
-  ```
+Both layouts use the same manifest. The DevCrew dependency is required in the monorepo layout too: consumers reference the team folder with `path:`, which installs only that folder, and they receive DevCrew through this dependency.
 
-- **Separate repo:**
   ```yaml
   name: <team-name>-standards
   version: "1.0.0"
@@ -113,6 +107,8 @@ teams/<team-name>/
   ```
 
 **Generate `apm-policy.yml`:** A governance policy file defining what the team package provides and its override scope.
+
+**Start from the shipped example:** `teams/example-team/` in the DevCrew repo is a minimal working package (manifest, policy, one override).
 
 **Generate example instruction override:** Create an example `<team-name>-standards.instructions.md` that demonstrates how to override DevCrew defaults for the team's domain.
 
@@ -142,7 +138,8 @@ Scan the team package's `.apm/` directory and report:
 ## Guardrails
 
 - **Never modify Tier 1 from a team package context.** If the user wants to change DevCrew itself, redirect to `apm-authoring`.
-- **Override by path, not by convention.** APM resolves overrides by matching the file path. The team package's file must be at the same relative path under `.apm/` to override a DevCrew primitive.
+- **Override by path, not by convention.** The team package's file must be at the same relative path under `.apm/` to override a DevCrew primitive.
+- **Consume monorepo teams with `path:`.** The dependency form is `git: <devcrew-repo>` + `ref:` + `path: teams/<team-name>`. APM has no `directory:` field.
 - **Start with monorepo.** Unless the user has a specific reason for a separate repo, recommend the monorepo approach.
 - **Pin versions in separate repos.** When the team package depends on DevCrew, pin to an exact tag — never use branches or `latest`.
 - **Keep team packages focused.** A team package should contain only standards, templates, and workflows specific to that team's domain. Universal improvements should go into Tier 1 instead.

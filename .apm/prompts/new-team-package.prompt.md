@@ -30,10 +30,12 @@ Create a team-specific APM package that sits between root DevCrew (Tier 1) and i
    │   ├── skills/           # Team-specific skills
    │   ├── prompts/          # Team-specific workflows
    │   └── agents/           # Team-specific agent overrides
-   ├── apm.yml               # Package manifest
+   ├── apm.yml               # Package manifest — depends on DevCrew
    ├── apm-policy.yml        # Team governance policy
    └── README.md
    ```
+
+   A working example ships at `teams/example-team/`.
 
    **Separate repo layout:**
    ```
@@ -54,7 +56,7 @@ Create a team-specific APM package that sits between root DevCrew (Tier 1) and i
    - Team-specific workflows (e.g., PCI compliance check)
 
 6. **Publish and consume:**
-   - **Monorepo:** Projects consume via `directory: teams/<team-name>` in their `apm.yml`
+   - **Monorepo:** Projects consume via `path: teams/<team-name>` on the DevCrew git dependency in their `apm.yml`
    - **Separate repo:** Tag and push (`git tag v1.0.0 && git push --tags`), projects consume via git URL
 
 ## When to Use This

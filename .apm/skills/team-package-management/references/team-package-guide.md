@@ -7,7 +7,7 @@
 | **Agents** | Universal roles (senior-dev, qa-lead) | Domain-tuned overrides (e.g., fintech-senior-dev) | Project-specific agent tweaks |
 | **Skills** | Cross-cutting skills (apm-authoring, testing) | Team domain skills (e.g., payment-gateway-integration) | One-off project skills |
 | **Instructions** | Org-wide standards (coding-standards, security-baseline) | Team conventions (e.g., stricter linting, domain naming rules) | Project-local overrides |
-| **Prompts** | General workflows (/new-project, /review) | Team workflows (/deploy-payments, /rotate-keys) | Project shortcuts |
+| **Prompts** | General workflows (/new-project, /design-review) | Team workflows (/deploy-payments, /rotate-keys) | Project shortcuts |
 | **Spec templates** | Universal spec format | Domain-specific sections (compliance, SLA) | Project-specific fields |
 | **Memory** | Org-wide decisions and ADRs | Team-scoped decisions and context | Project history |
 | **Hooks** | Standard lifecycle hooks | Team CI/CD hooks, domain validations | Project-specific automations |
@@ -16,7 +16,18 @@
 
 ## Override Mechanics
 
-APM resolves primitives bottom-up: Tier 3 > Tier 2 > Tier 1. A file at the same relative path in a higher-priority tier replaces the lower-tier version entirely.
+Precedence is Tier 3 > Tier 2 > Tier 1. A file at the same relative path in a higher-priority tier replaces the lower-tier version entirely.
+
+How APM decides, when two packages ship a file that deploys to the same location:
+
+1. The project's own `.apm/` content always wins over any dependency.
+2. Between dependencies, the package that is **shallower** in the dependency tree wins; at the same depth, the one **declared first** in `apm.yml` wins. `apm install` prints a notice naming the file it kept and the one it skipped.
+
+So a team override takes effect when the team package depends on DevCrew and the project depends on the team package (team is shallower), or when the project lists the team package **before** DevCrew. Listing DevCrew first makes DevCrew's file win.
+
+This order is stable on APM 1.0.0 and later. On APM 0.18 a re-install can flip the winner between two dependencies — use APM 1.0.0+ for team overrides.
+
+A working example ships in [`teams/example-team/`](../../../../teams/example-team/README.md).
 
 ### Example 1: Override a DevCrew instruction
 
@@ -61,10 +72,10 @@ dependencies:
   apm:
     - git: "https://github.com/praveenkumarsaravanan/devcrew.git"
       ref: "v1.2.0"
-      directory: teams/payments-team
+      path: teams/payments-team
 ```
 
-The `directory` field tells APM to resolve the team package from a subdirectory of the DevCrew repo. The project inherits both DevCrew (Tier 1) and the team package (Tier 2) from a single dependency.
+The `path` field tells APM to resolve the team package from a subdirectory of the DevCrew repo. (APM has no `directory` field — APM 1.0.0 rejects it and older releases silently ignore it and install the repo root.) The dependency installs only the team package; the team package's own `apm.yml` depends on DevCrew, which is how the project receives Tier 1 as well.
 
 ### Separate repo
 
@@ -73,13 +84,11 @@ name: my-payments-service
 version: "1.0.0"
 dependencies:
   apm:
-    - git: "https://github.com/praveenkumarsaravanan/devcrew.git"
-      ref: "v1.2.0"
-    - git: "https://github.com/my-org/payments-team-standards.git"
+    - git: "https://<git-host>/<org>/payments-team-standards.git"
       ref: "v2.0.0"
 ```
 
-APM layers the two dependencies in order: DevCrew first, then the team package on top.
+The team package depends on DevCrew, so this single entry brings in both tiers and the team's overrides win. If you also list DevCrew explicitly (for example to pin its version in the project), put the team package **first** — between two direct dependencies, the one declared first wins a collision.
 
 ## Extracting from Monorepo to Separate Repo
 
@@ -118,9 +127,11 @@ required_instructions:
 
 contact:
   team: payments-team
-  slack: "#payments-eng"
+  channel: "<team-chat-channel>"
   owner: payments-tech-lead
 ```
+
+These keys are a DevCrew review convention; APM does not read or enforce them.
 
 - **`override_scope`** — Declares which Tier 1 primitives the team may override. Helps catch accidental overrides during review.
 - **`required_instructions`** — Instructions that consuming projects must keep active. Prevents teams from silently dropping standards.

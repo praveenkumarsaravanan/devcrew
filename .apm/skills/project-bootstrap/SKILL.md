@@ -41,7 +41,7 @@ Ask the user:
 > "Does your team have a shared standards package (Tier 2)? [y/N]"
 
 - **If yes:** Ask whether it's a **monorepo folder** (inside DevCrew's `teams/` directory) or a **separate repo**.
-  - **Monorepo:** Ask for the team name. The dependency will point to the DevCrew repo with `directory: teams/<team-name>`.
+  - **Monorepo:** Ask for the team name. The dependency will point to the DevCrew repo with `path: teams/<team-name>`.
   - **Separate repo:** Ask for the git URL and version tag.
 - **If no:** Note that the project depends only on Tier 1 (root DevCrew).
 
@@ -55,15 +55,18 @@ version: "0.1.0"
 description: "[project-description]"
 dependencies:
   apm:
-    - git: "https://github.com/praveenkumarsaravanan/devcrew.git"
-      ref: [latest-devcrew-version]
+    # Tier 2 first, when configured — the dependency declared first wins a
+    # file collision, which is what lets team overrides replace Tier 1 files.
     # If Tier 2 monorepo:
     - git: "https://github.com/praveenkumarsaravanan/devcrew.git"
       ref: [latest-devcrew-version]
-      directory: teams/[team-name]
+      path: teams/[team-name]
     # If Tier 2 separate repo:
     - git: "[team-package-url]"
       ref: [team-package-version]
+    # Tier 1:
+    - git: "https://github.com/praveenkumarsaravanan/devcrew.git"
+      ref: [latest-devcrew-version]
 ```
 
 ### Step 5: Generate `.mcp.json`
@@ -75,7 +78,10 @@ Generate `.mcp.json` based on the platform choices from `/constitution`:
 | `jira` | Atlassian MCP server |
 | `github-issues` | GitHub MCP server |
 | `linear` | Linear MCP server |
+| `azure-devops` | Azure DevOps MCP server (or the `az boards` CLI — no MCP entry needed) |
 | `none` | No tracker server |
+
+Setup for each tracker (authentication, CLI alternatives) is in `docs/tracker-setup.md` in the DevCrew repo.
 
 Always include:
 - The tracker-appropriate MCP server

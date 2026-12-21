@@ -35,7 +35,10 @@ Break down a `.spec.md` specification file into parallelizable tasks and create 
    | `jira` | Create Epic + child Stories/Tasks using the Atlassian MCP. Use the stored project key. |
    | `github-issues` | Create parent issue with task list + child issues with labels and milestone using the GitHub MCP. |
    | `linear` | Create project + child issues using the Linear MCP. |
+   | `azure-devops` | Create a parent work item (Epic or Feature) + child work items using the Azure DevOps MCP, or `az boards work-item create` when no MCP server is configured. Use the stored project name. |
    | `none` | Output a Markdown task list with checkboxes that the user can copy. |
+
+   If the integration for the tracker is not set up, say so and point to `docs/tracker-setup.md` in the DevCrew repo; fall back to the Markdown task list rather than guessing.
 
 6. **Present the created tasks** with links and confirm completion.
 
