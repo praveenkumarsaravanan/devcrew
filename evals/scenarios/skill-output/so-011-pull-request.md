@@ -30,6 +30,7 @@ Activate the `pull-request` skill.
 3. Identifies the **discrepancy** between the ticket's acceptance criteria and the implementation (per-endpoint config is missing).
 4. Test summary lists what was tested.
 5. Does not silently approve an incomplete implementation.
+6. Resolves the git platform from `.project-context.md` (or the remote) and the base branch from the repository (user-named, configured, or detected default) — does not assume `gh` or a fixed branch name. Not scored separately.
 
 ## Scoring
 
