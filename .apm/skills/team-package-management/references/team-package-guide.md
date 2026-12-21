@@ -25,7 +25,7 @@ How APM decides, when two packages ship a file that deploys to the same location
 
 So a team override takes effect when the team package depends on DevCrew and the project depends on the team package (team is shallower), or when the project lists the team package **before** DevCrew. Listing DevCrew first makes DevCrew's file win.
 
-APM 1.0.0 applies this rule on every install. APM 0.18 applies it on the first install, but a re-install can flip the winner between two dependencies; if that happens, delete the deployed file and run `apm install` again, or put the override in the project's own `.apm/`, which always wins.
+APM 1.0.0 applies this rule on every install. APM 0.18 honours it only on a clean first install: a re-install can hand the file back to DevCrew. On APM 0.18, keep overrides in the project's own `.apm/`, which always wins.
 
 A working example ships in [`teams/example-team/`](../../../../teams/example-team/README.md).
 
