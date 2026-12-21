@@ -68,7 +68,8 @@ Ask for:
 teams/<team-name>/
 ├── .apm/
 │   ├── instructions/
-│   │   └── <team-name>-standards.instructions.md    # Example override
+│   │   ├── <team-name>-standards.instructions.md    # New team instruction (adds to Tier 1)
+│   │   └── coding-standards.instructions.md         # Optional override — same path as the Tier 1 file
 │   ├── skills/                                       # Empty — ready for team skills
 │   ├── prompts/                                      # Empty — ready for team prompts
 │   └── agents/                                       # Empty — ready for agent overrides
@@ -110,7 +111,9 @@ Both layouts use the same manifest. The DevCrew dependency is required in the mo
 
 **Start from the shipped example:** `teams/example-team/` in the DevCrew repo is a minimal working package (manifest, policy, one override).
 
-**Generate example instruction override:** Create an example `<team-name>-standards.instructions.md` that demonstrates how to override DevCrew defaults for the team's domain.
+**Generate the team instruction:** Create `<team-name>-standards.instructions.md` with the team's domain rules. It has its own path, so it adds to Tier 1 rather than replacing anything.
+
+**Generate an override only when the team needs one:** an override is a file at the *same* path as a Tier 1 primitive — for example `.apm/instructions/coding-standards.instructions.md` replaces DevCrew's `coding-standards`. It replaces the Tier 1 file entirely, so carry over everything the team still wants and list the path under `override_scope.allow` in `apm-policy.yml`.
 
 **Generate `README.md`:** Document what the package provides, how to consume it, and how to add new primitives.
 

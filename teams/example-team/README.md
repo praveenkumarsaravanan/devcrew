@@ -35,7 +35,24 @@ depends on DevCrew, so this package is shallower and its `coding-standards`
 instruction wins. A project's own `.apm/` content wins over both. `apm install`
 prints a notice naming the file it kept.
 
-APM 1.0.0 applies this rule on every install. APM 0.18 honours it only on a clean first install: a re-install can hand the file back to DevCrew. On APM 0.18, keep overrides in the project's own `.apm/`, which always wins.
+### APM version caveats (tested on APM 0.18.0 and 1.0.0)
+
+Neither release gives a fully working team override today:
+
+- **APM 0.18.0 undoes the override on the second `apm install`.** The first
+  install from a clean project deploys this package's file. Running
+  `apm install` again replaces it with DevCrew's. Deleting the deployed file
+  does not help; only a clean install does (remove `apm.lock.yaml`,
+  `apm_modules/` and the deployed target directories). On 0.18, put the
+  override in the project's own `.apm/` instead, which always wins.
+- **APM 1.0.0 applies the rule on every install, but refuses to install
+  DevCrew for the `cursor` and `claude` targets** because of DevCrew's hook
+  file (`.apm/hooks/edit-guards.json`). `copilot` and `codex` install. The
+  precedence rule itself was verified on 1.0.0 against a copy of DevCrew
+  without the hook file.
+
+Migrating the hook file to the format APM 1.0.0 accepts is a follow-up outside this package;
+once it lands, APM 1.0.0+ is the release to use for team overrides.
 
 If a project lists DevCrew and a team package side by side, list the team
 package **first**.
