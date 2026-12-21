@@ -276,7 +276,8 @@ Codex receives a separate Bash `PreToolUse` command hook via `scripts/setup-code
 | Script | Purpose |
 |--------|---------|
 | `setup` | gh, SSH, APM, bootstrap context / memory |
-| `install-global` | Compile, deploy cursor/claude/codex globally, post-install |
+| `install-global` | Compile, deploy copilot/cursor/claude/codex globally, post-install |
+| `bootstrap` | Create `.project-context.md` and `.memory.md` in one step (consumers: `bash .agents/skills/memory-management/scripts/bootstrap.sh`) |
 | `postinstall` | Cursor prompts and Codex hooks (project or `--global`) |
 | `codex-hooks` | Redeploy Codex hooks only |
 | `triage-setup` | Scaffold triage workspace (mirrors, runs, knowledge base) |
@@ -363,11 +364,11 @@ See also: [distributing-ai-tooling.md](../distributing-ai-tooling.md), [ARCHITEC
 ## Quick Reference
 
 ```sh
-# Global install — compile + cursor/claude/codex + prompts + Codex hooks
+# Global install — compile + copilot/cursor/claude/codex + prompts + Codex hooks
 apm run install-global
 
 # Per-project install (all targets in apm.yml)
-apm compile && apm install --target cursor,claude,codex && apm run postinstall
+apm compile && apm install --target copilot,cursor,claude,codex && apm run postinstall
 
 # Triage workspace (per project)
 apm run triage-setup ./triage-workspace

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Deploy Codex-native hooks (PascalCase events, command handlers).
 # APM copies Cursor-format prompt hooks verbatim; Codex requires command hooks.
+# In the DevCrew repo itself (project scope) it also creates .codex/config.toml
+# with the repo's MCP servers when that file is missing.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -60,4 +62,21 @@ cat > "$HOOKS_JSON" <<EOF
 EOF
 
 echo "[+] Deployed Codex hooks -> $HOOKS_JSON ($SCOPE scope)"
+
+# ── Codex MCP servers ────────────────────────────────────────────────────────
+# .codex/ is not committed and `apm install` does not write config.toml here,
+# so restore the repo's MCP servers from the tracked source. Only for the
+# DevCrew repo itself: a user's ~/.codex/config.toml and a consuming project's
+# MCP servers are theirs to choose, and an existing file is never overwritten.
+PACKAGE_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+CONFIG_SOURCE="$SCRIPT_DIR/codex-config.toml"
+CONFIG_TARGET="$CODEX_DIR/config.toml"
+if [[ "$SCOPE" == "project" && "$CODEX_DIR" == "$PACKAGE_ROOT/.codex" && -f "$CONFIG_SOURCE" ]]; then
+  if [[ -f "$CONFIG_TARGET" ]]; then
+    echo "[i] $CONFIG_TARGET exists — left unchanged (source: scripts/codex-config.toml)"
+  else
+    cp "$CONFIG_SOURCE" "$CONFIG_TARGET"
+    echo "[+] Created Codex MCP config -> $CONFIG_TARGET"
+  fi
+fi
 echo "[i] Lint/eval afterFileEdit hooks remain Cursor-only; Codex file-edit hooks are not available yet."

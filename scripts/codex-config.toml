@@ -1,0 +1,17 @@
+# Codex MCP servers for the DevCrew repository.
+#
+# Source file. scripts/setup-codex-hooks.sh copies it to .codex/config.toml
+# (project scope, DevCrew repo only) when that file does not exist. Codex does
+# not read .mcp.json, so keep the servers here in step with it.
+
+[mcp_servers.atlassian]
+command = "npx"
+args = [
+    "-y",
+    "mcp-remote",
+    "https://mcp.atlassian.com/v1/mcp",
+]
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["@playwright/mcp@latest"]
