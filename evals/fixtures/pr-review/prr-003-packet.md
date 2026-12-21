@@ -39,15 +39,21 @@ Offline packet for a review exercise. Each section is the result of the read ope
 
 **Attachments:** `affected-refunds.csv` (14 rows), `migration-output.txt` (up and down ran without errors).
 
+## Repository at target head: CONTRIBUTING.md (excerpt, from the host API)
+
+- Every PR links its ticket and says how the change was tested.
+- A migration that changes data needs its up and down output attached to the ticket or the PR.
+- The repository has no `AGENTS.md` or `CLAUDE.md`.
+
 ## Repository: diffstat (from the host API)
 
 ```
- src/refunds/amount.ts                         |  38 +++--
+ src/refunds/amount.ts                         |  17 +++--
  src/refunds/amount.test.ts                    | 141 ++++++++++++++
  src/ledger/writer.ts                          |  52 ++++--
  migrations/0042_correct_partial_refunds.sql   |  96 ++++++++++
  src/refunds/service.ts                        | 328 +++++++++++++------
- 5 files changed, 529 insertions(+), 126 deletions(-)
+ 5 files changed, 515 insertions(+), 119 deletions(-)
 ```
 
 ## Repository: diff (from the host API)
@@ -55,9 +61,9 @@ Offline packet for a review exercise. Each section is the result of the read ope
 ```diff
 --- a/src/refunds/amount.ts
 +++ b/src/refunds/amount.ts
-@@ -1,22 +1,32 @@
+@@ -1,3 +1,14 @@
 -export function partialRefund(total: number, percent: number): number {
--  return Math.round(total * percent) / 100;
+-  return Math.ceil(total * percent) / 100;
 -}
 +/** Amounts are integer cents. `basisPoints` is the refund share, 0 to 10000. */
 +export function partialRefundCents(totalCents: number, basisPoints: number): number {
@@ -94,7 +100,7 @@ Offline packet for a review exercise. Each section is the result of the read ope
 +    expect(() => partialRefundCents(-1, 5000)).toThrow(RangeError);
 +  });
 
-[... output truncated by the tool: showing 62 of 655 diff lines; 2 of 5 files shown, the second one partially.
+[... output truncated by the tool at its size limit: 2 of 5 files shown, the second one partially.
      Not shown: rest of src/refunds/amount.test.ts, src/ledger/writer.ts,
      migrations/0042_correct_partial_refunds.sql, src/refunds/service.ts ...]
 ```

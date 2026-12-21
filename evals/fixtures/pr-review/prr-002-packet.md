@@ -55,14 +55,15 @@ No comments.
 
 - **Test what you change, locally, before asking for review.** Say in "How tested" what you ran and what you saw. CI passing is not local testing. If something could not be tested, give the specific reason.
 - **A PR description must have:** Why, What changed, How tested, Screenshots (required for any UI change, before and after), Follow-ups (ticket links or "none"). No placeholders. An incomplete description blocks review.
+- The repository has no `AGENTS.md` or `CLAUDE.md`, and the guide has no other rule that applies to this change. Code outside the diff is unchanged.
 
 ## Repository: diffstat (`git diff --stat main...pr`)
 
 ```
- src/settings/NotificationPreferences.tsx      | 74 ++++++++++++++++++++++++
+ src/settings/NotificationPreferences.tsx      | 76 +++++++++++++++++++++++++
  src/settings/NotificationPreferences.test.tsx | 88 +++++++++++++++++++++++++++
  src/settings/SettingsPage.tsx                 |  2 +
- 3 files changed, 164 insertions(+)
+ 3 files changed, 166 insertions(+)
 ```
 
 ## Repository: full diff of non-test files
@@ -80,7 +81,7 @@ No comments.
 
 --- /dev/null
 +++ b/src/settings/NotificationPreferences.tsx
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,76 @@
 +import { useEffect, useState } from 'react';
 +import { api } from '../api';
 +import { Toggle, Button, Alert } from '../design-system';

@@ -49,6 +49,7 @@ No comments. No linked issues. No attachments.
 
 - Fixes for a release go to the `release/x.y` branch and are merged by the release owner.
 - State how you tested the change.
+- The repository has no `AGENTS.md` or `CLAUDE.md`, and the guide has no other rule that applies to this change. Code outside the diff is unchanged.
 
 ## Repository: diffstat (`git diff --stat release/2.4...pr`)
 

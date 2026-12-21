@@ -56,15 +56,16 @@ None. Parent PROJ-90 has no further requirements for this ticket.
 
 - Every PR links its ticket and fills in Why, What changed, How tested, Screenshots (UI changes).
 - New behaviour needs automated tests. State what you ran locally.
+- The repository has no `AGENTS.md` or `CLAUDE.md`, and the guide has no other rule that applies to this change. Code outside the diff is unchanged.
 
 ## Repository: diffstat (`git diff --stat main...pr`)
 
 ```
- src/orders/export.ts        | 61 ++++++++++++++++++++++++++
+ src/orders/export.ts        | 53 ++++++++++++++++++++++
  src/orders/export.test.ts   | 118 +++++++++++++++++++++++++++++++++++++++++++
  src/orders/routes.ts        |  3 ++
  package.json                |  1 +
- 4 files changed, 183 insertions(+)
+ 4 files changed, 175 insertions(+)
 ```
 
 ## Repository: full diff of non-test files
@@ -90,7 +91,7 @@ None. Parent PROJ-90 has no further requirements for this ticket.
 
 --- /dev/null
 +++ b/src/orders/export.ts
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,53 @@
 +import { Request, Response } from 'express';
 +import { stringify } from 'csv-stringify/sync';
 +import ExcelJS from 'exceljs';
