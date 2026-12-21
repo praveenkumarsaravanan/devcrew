@@ -76,7 +76,7 @@ apm install -g --https github.com/praveenkumarsaravanan/devcrew
 APM_GLOBAL=1 bash scripts/post-install.sh --global
 ```
 
-Every project on your machine gets the agents, skills, and instructions automatically. `install-global` compiles, deploys **cursor**, **claude**, and **codex**, syncs skills, and runs post-install (prompts + Codex hooks).
+Every project on your machine gets the agents, skills, and instructions automatically. `install-global` compiles, deploys every target in `apm.yml` (**copilot**, **cursor**, **claude**, and **codex**; narrow it with `DEVCREW_TARGETS=cursor,claude`), syncs skills, and runs post-install (prompts + Codex hooks).
 
 See the full catalog: [docs/devcrew-index.md](docs/devcrew-index.md)
 
@@ -121,6 +121,22 @@ Then run:
 apm install
 ```
 
+`apm install` deploys the skills, agents, instructions, hooks, and prompts for the targets in your `apm.yml` — including the Cursor commands (`.cursor/commands/`), verified with APM 0.18 and 1.0. If your APM release does not create `.cursor/commands/`, upgrade APM or run the post-install script below.
+
+**What a dependency cannot give you.** APM does not expose a dependency's `scripts:` to the consuming project (`apm run init-context` only works inside the DevCrew repo), and it does not run a dependency's scripts during install. Two manual steps cover the difference — both run from your project root:
+
+```sh
+# 1. Create .project-context.md and .memory.md (one step; --yes skips the prompts)
+bash .agents/skills/memory-management/scripts/bootstrap.sh
+
+# 2. Optional: remove Cursor commands that duplicate a skill, and install Codex-native hooks
+bash apm_modules/<org>/devcrew/scripts/post-install.sh
+```
+
+Step 1 is optional if you use an AI agent: the first Engineering Flow run creates both files when they are missing. On Claude-only installs the script is under `.claude/skills/` instead of `.agents/skills/`. In step 2, `<org>` is the owner segment of the DevCrew URL in your `apm.yml`.
+
+To layer team standards on top, see the example team package in [`teams/example-team/`](teams/example-team/README.md).
+
 ---
 
 ## Documentation
@@ -131,6 +147,7 @@ apm install
 - [Triage](docs/triage.md) — production hypothesis vs incident response vs debugging
 - [FHIR / HL7](docs/fhir-health-interop.md) — build vs review, IG bundle setup
 - [Council Model](docs/council-model.md) — planning-only council reviews
+- [Tracker setup](docs/tracker-setup.md) — GitHub Issues, Jira, Linear, Azure DevOps
 - [Eval Suite](evals/README.md) — behavioral regression tests
 
 ## Contributing
@@ -148,7 +165,7 @@ apm compile
 
 1. Create a feature branch: `git checkout -b feat/ISSUE-123-add-new-skill`
 2. Edit files under `.apm/`
-3. Validate: `apm compile`
+3. Validate: `bash .apm/skills/apm-authoring/scripts/validate.sh && apm compile`. Compiled output (`.agents/`, `.codex/`, `.cursor/`, `.claude/`, `.github/` except `CODEOWNERS`, `AGENTS.md`, `CLAUDE.md`) is generated and git-ignored — commit only `.apm/` sources.
 4. Commit: `git commit -m "feat(skills): add terraform-plan skill"`
 5. Open a PR against `trunk`
 
