@@ -88,7 +88,7 @@ The review phases are explicitly **adversarial** — they assume the code has de
 
 DevCrew introduces two persistent files at the project root:
 
-**`.project-context.md`** stores platform configuration — which task tracker (Jira, GitHub Issues, Linear), which execution mode (local subagents, background agents, async delegation), which git platform, which tech stack. This is detected once during Phase 0 and persisted. Every subsequent session loads the file instead of re-asking.
+**`.project-context.md`** stores platform configuration — which task tracker (Jira, GitHub Issues, Linear, Azure DevOps — see [tracker setup](docs/tracker-setup.md)), which execution mode (local subagents, background agents, async delegation), which git platform, which tech stack. This is detected once during Phase 0 and persisted. Every subsequent session loads the file instead of re-asking.
 
 **`.memory.md`** stores accumulated learnings — architecture decisions, patterns that worked, anti-patterns discovered during review, test strategies that provided good coverage. After each workflow completion, the system captures learnings and appends them. The next session loads this memory, so the agent builds on prior knowledge instead of starting from zero.
 
@@ -124,7 +124,7 @@ DevCrew uses a layered package model so standards compose without conflict:
 | **Tier 2: Team package** | Team/org-specific standards | Java Spring conventions, React testing patterns, domain-specific agents |
 | **Tier 3: Project** | Project-specific config and memory | `.project-context.md`, `.memory.md`, project-level overrides |
 
-Tier 2 packages can live as folders inside the DevCrew monorepo (`teams/<team-name>/`) or as separate repositories. A consumer project declares both tiers as APM dependencies, and lower tiers override higher ones on collision. This means a team can customize DevCrew's defaults without forking it.
+Tier 2 packages can live as folders inside the DevCrew monorepo (`teams/<team-name>/`) or as separate repositories. A consumer project depends on the team package, which in turn depends on DevCrew, and lower tiers override higher ones on collision (see [`teams/example-team/`](teams/example-team/README.md) for a working package and the exact precedence rule). This means a team can customize DevCrew's defaults without forking it.
 
 ### Legacy projects aren't second-class
 
@@ -195,7 +195,7 @@ Edit guards that run lint checks on file edits and security guards on write oper
 
 ### 4 Scripts
 
-Bootstrap and lifecycle automation: `setup.sh` (environment validation), `init-context.sh` (interactive project context creation), `init-memory.sh` (memory scaffolding), `post-install.sh` (workaround for APM's missing Cursor prompt deployment).
+Bootstrap and lifecycle automation: `setup.sh` (environment validation), `init-context.sh` (interactive project context creation), `init-memory.sh` (memory scaffolding) — both ship inside the `memory-management` skill together with `bootstrap.sh`, so consuming projects receive them — and `post-install.sh` (Cursor command de-duplication and Codex hook deployment; also copies prompts on APM releases that do not deploy Cursor commands).
 
 ## How a Developer Uses It
 
