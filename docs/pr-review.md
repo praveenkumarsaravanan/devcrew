@@ -39,7 +39,7 @@ All optional, in `.project-context.md`; defaults apply when a field is absent.
 | `review-records` | `.memory/reviews/` | One review record file per month; `none` to keep no records |
 | `review-stamp` | `comments` | Where the version stamp goes: `comments` (chat review and posted comments), `chat` (chat review only) or `none`. `chat` and `none` need records kept; with `review-records: none` the stamp stays on |
 
-The rules file lets a team switch rating rules on or off and add its own. The approval and safety rules (R1 to R4, R9, R10) are always on. Severity follows the effect on the result (R20): a correct result whose only extra is a note, warning or comment a person can dismiss, one that does not hold or block the result, is Medium at most, never Critical. The cap covers only that case; Critical stays open for real harm.
+The rules file lets a team switch rating rules on or off and add its own. The approval and safety rules (R1 to R4, R9, R10) are always on. Severity follows the effect on the result (R20): a correct result whose only extra is a note, warning or comment a person can dismiss, one that does not hold or block the result, is Medium at most, never Critical. The cap covers only that case; Critical stays open for real harm. Each existing output the PR changes is followed to every reader, listed with `file:line` and its result (R21).
 
 ## Measuring reviews
 
@@ -62,5 +62,5 @@ No extra MCP servers are required. Optional CLI, REST or MCP setup per host (Git
 | Skill | `.apm/skills/pr-review/SKILL.md` (+ `references/`, `scripts/review-stats.py`) |
 | Agent | `.apm/agents/pr-reviewer.agent.md` |
 | Governance rule | `.apm/instructions/governance.instructions.md`, "Outward Pull Request Actions" |
-| Evals | `evals/scenarios/pr-review/` (PRR-001 to PRR-010), `evals/judges/pr-review-judge.md` |
+| Evals | `evals/scenarios/pr-review/` (PRR-001 to PRR-011), `evals/judges/pr-review-judge.md` |
 | Script tests | `evals/tests/test_review_stats.py` |

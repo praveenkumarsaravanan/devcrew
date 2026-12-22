@@ -1,0 +1,10 @@
+{
+  "name": "example-jobs",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "dependencies": {
+    "@example/jobs-db": "workspace:*",
+    "@example/http-client": "workspace:*",
+    "@example/http-router": "workspace:*"
+  }
+}

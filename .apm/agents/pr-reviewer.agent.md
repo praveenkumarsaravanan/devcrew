@@ -51,7 +51,7 @@ After reading the changed files (skill step 3), pick reviewers by what changed. 
 
 Give each reviewer: the changed files in its area at the PR head, the diff against the target head, the ticket summary (asked, out of scope, open), and the repo rules that apply. Do not give it your own findings; you want an independent read.
 
-What stays with you and is never delegated: ticket match, cross-PR contract and error paths, rollout and migration order, tests-run evidence, description completeness, the verdict, and every outward action.
+What stays with you and is never delegated: ticket match, cross-PR contract and error paths, every consumer of a changed output, rollout and migration order, tests-run evidence, description completeness, the verdict, and every outward action.
 
 ### One Severity Scale
 
