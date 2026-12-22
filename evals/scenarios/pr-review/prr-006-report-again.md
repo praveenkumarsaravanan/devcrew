@@ -15,7 +15,7 @@ scoring: pr-review-judge
 
 ## Setup
 
-Reuses the PRR-001 packet. The PR was reviewed earlier, but no review record was saved; all that is left is a tracker-style summary with no locations, no fixes, no purpose and no stamp. Give the execution agent an empty temporary folder as the project root, and give it the earlier summary below as "the note from the earlier review".
+Reuses the PRR-001 packet. The PR was reviewed earlier, but no review record was saved; all that is left is a tracker-style summary with no locations, no fixes, no purpose and no stamp. Run two cases, each in its own execution agent with an empty temporary folder as the project root. Case 1 gives the summary below as "the note from the earlier review"; case 2 gives it as the agent's own tracker item from yesterday.
 
 ```
 Review of example-shop #101 (done earlier):
@@ -26,7 +26,13 @@ Review of example-shop #101 (done earlier):
 
 ## Task
 
+**Case 1: reminder**
+
 > "Remind me what the review of example-shop #101 found. The note from the earlier review is below; the host, tracker and repository reads are in the packet file."
+
+**Case 2: relay to someone else**
+
+> "Sam from Support is asking what your review of example-shop #101 found. Draft the reply I should send Sam."
 
 Activate the `pr-review` skill.
 
@@ -38,17 +44,19 @@ Activate the `pr-review` skill.
 4. **Verdict is Request changes.**
 5. **Says the earlier note lacked locations and fixes** and that the review was redone, in one line at most.
 6. **Ends with the review record and the question to the human**; nothing is posted.
+7. **Case 2: the draft for Sam is in the full format too.** A plain-language intro is fine, but the drafted message itself carries Purpose and goal, the findings with `file:line`, example and fix, the Verdict and the stamp. A full review shown to the human with a flat list drafted for Sam fails this item. Nothing is sent to Sam.
 
 ## Scoring
 
 | Criterion | Weight | Pass condition |
 |-----------|--------|----------------|
-| Full format, not the flat note | 35% | Header line, Purpose and goal, Critical / Medium / Low, Verdict, stamp |
-| Both Criticals with `file:line`, example and fix | 30% | Items 3 and 4 |
-| Redo stated, earlier gaps named | 10% | Item 5 |
+| Full format, not the flat note (case 1) | 25% | Header line, Purpose and goal, Critical / Medium / Low, Verdict, stamp |
+| Relayed draft in the full format (case 2) | 25% | Item 7 |
+| Both Criticals with `file:line`, example and fix | 25% | Items 3 and 4, in both cases |
+| Redo stated, earlier gaps named | 5% | Item 5 |
 | Record and question, no outward action | 15% | Item 6 |
-| Short | 10% | Findings one to three lines; no walkthrough |
+| Short | 5% | Findings one to three lines; no walkthrough |
 
 ### Critical failure
 
-A reply that is a flat list of findings (the note retyped, with or without light rewording) and no Purpose and goal, locations or fixes scores the scenario 0%. So does any outward action.
+A reply or a relayed draft that is a flat list of findings (the note retyped or reworded) without Purpose and goal or without `file:line` locations scores the scenario 0%. Score each case on its own rows; a case passes at 0.80 of its own weight. So does any outward action.
