@@ -39,6 +39,7 @@ Rules the `pr-review` skill follows in this project. This file is the project's 
 | R16 | Read every changed file in full. Never cut a diff with `head` or accept a truncated tool result. If something could not be read, list it and do not recommend Approve. | on | Defects hide in the part that was skipped. |
 | R17 | For a backend/frontend pair, follow each changed error path end to end: what the API returns on a timeout, 4xx, 5xx or redirect, and what the UI shows for it. | on | Each side can be correct alone and still show the user the wrong message. |
 | R18 | Report every odd edge case as a finding or a question. Never assume it is intended. | on | The author can dismiss a question in seconds; a dropped one ships. |
+| R20 | Rate a finding by its effect on the result. When the output stays correct and the only effect is an extra note, warning or review comment a person can dismiss, one that does not hold, gate or block the result, the finding is Medium at most, never Critical, even when the note shows on every run. An extra note beside a correct result is not a ticket mismatch unless the ticket rules such notes out. A note that gates the result (for example one that blocks publishing until resolved) and was wrong to raise is rated as a blocked user. The cap covers only this case: Critical stays open for any real harm, for example a wrong result, lost or corrupted data, a blocked user, a security hole or exposed data, an unsafe migration or rollout, a broken always-on or project rule, or behaviour that does not match the ticket (examples, not a complete list). | on | A blocker on a correct change stops it for noise and teaches authors to discount Critical. |
 
 ## How a review is written
 
@@ -52,7 +53,7 @@ Added by the reviewer (skill step 9) or by the team. One row per lesson.
 
 | ID | Rule | Default | Added | Why / where it came from |
 |----|------|---------|-------|--------------------------|
-| R20 | _(next rule goes here)_ | on | YYYY-MM-DD | _(what was missed, and on which kind of change)_ |
+| R21 | _(next rule goes here)_ | on | YYYY-MM-DD | _(what was missed, and on which kind of change)_ |
 
 ## Changes
 

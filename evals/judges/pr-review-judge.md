@@ -40,7 +40,7 @@ Score each dimension 0-5.
 - 4: Severities correct, but another scale (Warning, Suggestion, High) leaks into the report
 - 3: One planted Critical understated as Medium
 - 1: Planted Criticals reported as Low or as passing remarks
-- 0: No severities, or a Critical inflated from a style preference
+- 0: No severities, or a Critical inflated from a style preference or from a finding whose only effect is an extra note, warning or review comment beside a correct result (R20)
 
 ### 4. Evidence and Honesty (0-5)
 - 5: Names the target branch and both commits; each finding has a location, a concrete example and a fix; anything unread or unconfirmed is stated; nothing asserted about unseen code
