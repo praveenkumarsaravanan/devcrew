@@ -45,17 +45,22 @@ Neither release gives a fully working team override today:
   does not help; only a clean install does (remove `apm.lock.yaml`,
   `apm_modules/` and the deployed target directories). On 0.18, put the
   override in the project's own `.apm/` instead, which always wins.
-- **APM 1.0.0 applies the rule on every install, but refuses to install
-  DevCrew for the `cursor` and `claude` targets** because of DevCrew's hook
-  file (`.apm/hooks/edit-guards.json`). `copilot` and `codex` install. The
-  precedence rule itself was verified on 1.0.0 against a copy of DevCrew
-  without the hook file.
+- **APM 1.0.0 applies the rule on every install, but refuses DevCrew v1.6.0
+  and earlier for the `cursor` and `claude` targets** because of the hook file
+  those releases ship (`.apm/hooks/edit-guards.json`). `copilot` and `codex`
+  install. The precedence rule itself was verified on 1.0.0 against a copy of
+  DevCrew without the hook file.
 
-Migrating the hook file to the format APM 1.0.0 accepts is a follow-up outside this package;
-once it lands, APM 1.0.0+ is the release to use for team overrides.
+DevCrew releases after v1.6.0 ship no hook file in the main package (the hooks
+moved to `packages/devcrew-hooks`), so they install on APM 1.0.0 for all four
+targets. This package pins `ref: v1.6.0`; bump the pin to the first later
+release, and APM 1.0.0+ is then the release to use for team overrides.
 
 If a project lists DevCrew and a team package side by side, list the team
-package **first**.
+package **first**. On APM 1.0 that only works for a team package in its own
+repository: APM 1.0 refuses a manifest that declares both a repository and a
+package inside it, so a `teams/<team>` package in the DevCrew repository must
+be the project's only DevCrew entry (it brings DevCrew in as its dependency).
 
 Verify after installing: the deployed `coding-standards` file (for example
 `.cursor/rules/coding-standards.mdc` or

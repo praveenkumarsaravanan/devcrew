@@ -87,9 +87,15 @@ fi
 
 info "Checking global DevCrew install..."
 
+# Two ways DevCrew gets into ~/.apm/apm.yml: from GitHub (`apm install -g
+# --https github.com/...`) or from this checkout (`apm run install-global`,
+# which records the checkout's path).
 GLOBAL_MODULES="$HOME/.apm/apm_modules/praveenkumarsaravanan/devcrew"
+CHECKOUT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 if [[ -d "$GLOBAL_MODULES" ]] && grep -q "praveenkumarsaravanan/devcrew" "$HOME/.apm/apm.yml" 2>/dev/null; then
   ok "DevCrew installed globally (~/.apm/apm_modules/)"
+elif grep -qF -- "$CHECKOUT_ROOT" "$HOME/.apm/apm.yml" 2>/dev/null; then
+  ok "DevCrew installed globally from this checkout"
 else
   warn "DevCrew not installed globally yet"
   echo ""

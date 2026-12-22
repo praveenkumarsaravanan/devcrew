@@ -1,0 +1,52 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "security-guard: Before executing this tool, verify that no secrets, API keys, tokens, or credentials are being written to any file. If any are detected, respond {\"ok\": false, \"reason\": \"...\"} to block the action and warn the user. Otherwise respond {\"ok\": true}."
+          }
+        ]
+      },
+      {
+        "matcher": "NotebookEdit",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "security-guard: Before executing this tool, verify that no secrets, API keys, tokens, or credentials are being written to any file. If any are detected, respond {\"ok\": false, \"reason\": \"...\"} to block the action and warn the user. Otherwise respond {\"ok\": true}."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "lint-check: Only run if the edited file path ends in .ts, .js, .py, .go, or .java; otherwise respond {\"ok\": true}. If it matches, check whether the edited file follows the project's coding standards defined in .apm/instructions/coding-standards.instructions.md. If there are violations, respond {\"ok\": false, \"reason\": \"...\"} listing them with specific line numbers and suggested fixes. If there are none, respond {\"ok\": true}."
+          },
+          {
+            "type": "prompt",
+            "prompt": "apm-eval-reminder: Check whether the file just edited is under .apm/ (skills, agents, instructions, prompts, or hooks). If it is NOT under .apm/, respond {\"ok\": true} and take no action. If it IS an APM artifact, respond {\"ok\": false, \"reason\": \"...\"} reminding the user after completing all edits to run the relevant eval scenario to check for regressions. Suggest: 1) Run validation: bash .apm/skills/apm-authoring/scripts/validate.sh, 2) Recompile: apm compile, 3) Run the matching eval scenario (e.g., 'Run eval SO-007' for a java-standards change, or 'Check for regressions' for a full regression check). Do NOT treat this as a hard block — this is an advisory reminder only."
+          }
+        ]
+      },
+      {
+        "matcher": "NotebookEdit",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "lint-check: Only run if the edited file path ends in .ts, .js, .py, .go, or .java; otherwise respond {\"ok\": true}. If it matches, check whether the edited file follows the project's coding standards defined in .apm/instructions/coding-standards.instructions.md. If there are violations, respond {\"ok\": false, \"reason\": \"...\"} listing them with specific line numbers and suggested fixes. If there are none, respond {\"ok\": true}."
+          },
+          {
+            "type": "prompt",
+            "prompt": "apm-eval-reminder: Check whether the file just edited is under .apm/ (skills, agents, instructions, prompts, or hooks). If it is NOT under .apm/, respond {\"ok\": true} and take no action. If it IS an APM artifact, respond {\"ok\": false, \"reason\": \"...\"} reminding the user after completing all edits to run the relevant eval scenario to check for regressions. Suggest: 1) Run validation: bash .apm/skills/apm-authoring/scripts/validate.sh, 2) Recompile: apm compile, 3) Run the matching eval scenario (e.g., 'Run eval SO-007' for a java-standards change, or 'Check for regressions' for a full regression check). Do NOT treat this as a hard block — this is an advisory reminder only."
+          }
+        ]
+      }
+    ]
+  }
+}

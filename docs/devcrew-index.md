@@ -274,7 +274,7 @@ These compile to `AGENTS.md`, `CLAUDE.md`, and IDE-specific rule files.
 | `apm-eval-reminder` | After `.apm/` edit | Remind to validate and run eval |
 | `security-guard` | Before write / edit tools | Block secrets in files |
 
-**Source:** `.apm/hooks/edit-guards.json`
+**Source:** `packages/devcrew-hooks/.apm/hooks/edit-guards.json` — a separate APM package limited to the `claude` and `copilot` targets ([why](../packages/devcrew-hooks/README.md)). Cursor runs the same hooks through its import of Claude Code hooks. `apm run install-global` installs the package; a project that depends on DevCrew does not get it.
 
 Codex receives a separate Bash `PreToolUse` command hook via `scripts/setup-codex-hooks.sh` (run by `apm run postinstall`).
 
@@ -293,9 +293,9 @@ Codex receives a separate Bash `PreToolUse` command hook via `scripts/setup-code
 | Script | Purpose |
 |--------|---------|
 | `setup` | gh, SSH, APM, bootstrap context / memory |
-| `install-global` | Compile, deploy copilot/cursor/claude/codex globally, post-install |
+| `install-global` | Compile, deploy copilot/cursor/claude/codex and the edit-guard hooks globally, post-install. Works on a first install; never removes files DevCrew did not install |
 | `bootstrap` | Create `.project-context.md` and `.memory.md` in one step (consumers: `bash .agents/skills/memory-management/scripts/bootstrap.sh`) |
-| `postinstall` | Cursor prompts and Codex hooks (project or `--global`) |
+| `postinstall` | Cursor and Claude command clean-up, Codex hooks (project or `--global`) |
 | `codex-hooks` | Redeploy Codex hooks only |
 | `triage-setup` | Scaffold triage workspace (mirrors, runs, knowledge base) |
 | `fhir-ai-bundle-setup` | Fetch HL7 LLM-ready IG bundle into `.fhir/ai-bundles/` — run once; re-run only to refresh from HL7 |
@@ -374,7 +374,7 @@ See also: [distributing-ai-tooling.md](../distributing-ai-tooling.md), [ARCHITEC
 | Agents | Yes | Yes | Yes | Yes (TOML) |
 | Instructions | Yes (rules) | Yes (rules) | Yes | Yes (via `AGENTS.md`) |
 | Prompts / commands | Yes (27) | Yes | Yes | No — use skills |
-| Hooks | Yes (prompt) | Yes | Partial | Yes (command) |
+| Hooks | Via Claude hooks import | Yes (prompt) | Yes (prompt) | Yes (command, secret guard only) |
 | MCP | Yes | Yes | Yes | Yes |
 
 ---
@@ -382,11 +382,11 @@ See also: [distributing-ai-tooling.md](../distributing-ai-tooling.md), [ARCHITEC
 ## Quick Reference
 
 ```sh
-# Global install — compile + copilot/cursor/claude/codex + prompts + Codex hooks
+# Global install — compile + copilot/cursor/claude/codex + edit-guard hooks + Codex hooks
 apm run install-global
 
 # Per-project install (all targets in apm.yml)
-apm compile && apm install --target copilot,cursor,claude,codex && apm run postinstall
+apm compile && apm install && apm run postinstall
 
 # Triage workspace (per project)
 apm run triage-setup ./triage-workspace

@@ -1,0 +1,8 @@
+name: devcrew-hooks
+version: "1.0.0"
+description: "DevCrew edit guards — secret-write guard, lint check, and eval reminder hooks"
+# Claude-format hooks reach Claude Code and Copilot only. APM 1.0 refuses to give
+# one package's hooks to both `cursor` and `claude` (Cursor already imports Claude
+# hooks from .claude/settings.json), and Codex hooks are command-only and are
+# deployed by scripts/setup-codex-hooks.sh. See README.md in this folder.
+targets: [claude, copilot]
