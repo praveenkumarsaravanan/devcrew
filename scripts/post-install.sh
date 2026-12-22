@@ -8,7 +8,9 @@
 # - Cursor commands: copies .prompt.md files to .cursor/commands/ (needed on APM
 #   releases that do not deploy Cursor commands; harmless on ones that do) and
 #   removes commands that duplicate a skill of the same name or a global command.
-# - Codex: deploys Codex-native command hooks (APM copies Cursor-format hooks).
+# - Claude commands: removes commands that duplicate a skill of the same name.
+# - Codex: deploys the Codex-native command hook (the secret-write guard). The
+#   prompt hooks in packages/devcrew-hooks are not sent to Codex.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -89,6 +91,31 @@ if [[ -d "$SOURCE_DIR" ]]; then
   fi
 else
   echo "[i] No .apm/prompts/ directory found — skipping Cursor prompt deploy."
+fi
+
+# ── Claude commands ──────────────────────────────────────────────────────────
+# APM deploys every prompt as a Claude command. A prompt that has a skill of
+# the same name is already invokable as that skill, so drop the command copy.
+
+if is_global "$@"; then
+  CLAUDE_COMMANDS_DIR="$HOME/.claude/commands"
+else
+  CLAUDE_COMMANDS_DIR="$PROJECT_ROOT/.claude/commands"
+fi
+
+if [[ -d "$SOURCE_DIR" && -d "$CLAUDE_COMMANDS_DIR" ]]; then
+  removed=0
+  for src in "$SOURCE_DIR"/*.prompt.md; do
+    [[ -f "$src" ]] || continue
+    name="$(basename "$src" .prompt.md)"
+    if [[ -f "$PACKAGE_ROOT/.apm/skills/${name}/SKILL.md" && -f "$CLAUDE_COMMANDS_DIR/${name}.md" ]]; then
+      rm -f "$CLAUDE_COMMANDS_DIR/${name}.md"
+      removed=$((removed + 1))
+    fi
+  done
+  if [[ $removed -gt 0 ]]; then
+    echo "[+] Removed $removed Claude command(s) that duplicate a skill -> $CLAUDE_COMMANDS_DIR/"
+  fi
 fi
 
 # ── Codex hooks ────────────────────────────────────────────────────────────────

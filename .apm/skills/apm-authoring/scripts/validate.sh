@@ -25,7 +25,9 @@ AGENTS_DIR="$REPO_ROOT/.apm/agents"
 SKILLS_DIR="$REPO_ROOT/.apm/skills"
 INSTRUCTIONS_DIR="$REPO_ROOT/.apm/instructions"
 PROMPTS_DIR="$REPO_ROOT/.apm/prompts"
-HOOKS_DIR="$REPO_ROOT/.apm/hooks"
+# Hooks ship in their own package so APM can limit them to the harnesses that
+# take them; a repo that keeps hooks in .apm/hooks/ is still checked.
+HOOKS_DIRS=("$REPO_ROOT/.apm/hooks" "$REPO_ROOT/packages/devcrew-hooks/.apm/hooks")
 
 ERRORS=()
 WARNINGS=()
@@ -357,29 +359,48 @@ validate_hook() {
         log_error "$file" "Invalid JSON syntax"
         checks_passed=false
     else
-        if ! python3 -c "
+        # APM's hook format (Claude Code's): PascalCase events, each holding
+        # matcher groups whose "hooks" list carries the handlers.
+        local result
+        result=$(python3 - "$file" <<'PY' 2>/dev/null
 import json, sys
-data = json.load(open('$file'))
-if 'version' not in data:
-    print('missing_version')
-    sys.exit(1)
-if 'hooks' not in data:
-    print('missing_hooks')
-    sys.exit(1)
-" 2>/dev/null; then
-            local result
-            result=$(python3 -c "
-import json, sys
-data = json.load(open('$file'))
-if 'version' not in data:
-    print('Missing required field: version')
-if 'hooks' not in data:
-    print('Missing required field: hooks')
-" 2>/dev/null) || true
-            if [[ -n "$result" ]]; then
-                log_error "$file" "$result"
-                checks_passed=false
-            fi
+
+data = json.load(open(sys.argv[1]))
+hooks = data.get("hooks")
+if not isinstance(hooks, dict):
+    print("Missing required field: hooks (an object keyed by event name)")
+    sys.exit(0)
+for event, groups in hooks.items():
+    if not event[:1].isupper():
+        print(f"Event '{event}' must be a PascalCase Claude Code event (e.g. PreToolUse); APM 1.0 refuses other names")
+    if not isinstance(groups, list):
+        print(f"Event '{event}' must hold a list of matcher groups")
+        continue
+    for index, group in enumerate(groups):
+        where = f"{event}[{index}]"
+        if not isinstance(group, dict):
+            print(f"{where} must be an object")
+            continue
+        extra = sorted(set(group) - {"matcher", "hooks"})
+        if extra:
+            print(f"{where} has unsupported fields {extra}; a matcher group takes only 'matcher' and 'hooks'")
+        handlers = group.get("hooks")
+        if not isinstance(handlers, list) or not handlers:
+            print(f"{where} needs a non-empty 'hooks' list of handlers")
+            continue
+        for handler in handlers:
+            kind = handler.get("type") if isinstance(handler, dict) else None
+            if kind not in ("command", "prompt"):
+                print(f"{where} handler needs type 'command' or 'prompt'")
+            elif not isinstance(handler.get(kind), str) or not handler[kind].strip():
+                print(f"{where} {kind} handler needs a non-empty '{kind}' string")
+PY
+        ) || true
+        if [[ -n "$result" ]]; then
+            while IFS= read -r line; do
+                log_error "$file" "$line"
+            done <<< "$result"
+            checks_passed=false
         fi
 
         local hook_count
@@ -469,12 +490,13 @@ else
     fi
 
     if [[ "$MODE" == "all" || "$MODE" == "hooks" ]]; then
-        if [[ -d "$HOOKS_DIR" ]]; then
-            for hook_file in "$HOOKS_DIR"/*.json; do
+        for hooks_dir in "${HOOKS_DIRS[@]}"; do
+            [[ -d "$hooks_dir" ]] || continue
+            for hook_file in "$hooks_dir"/*.json; do
                 [[ -f "$hook_file" ]] || continue
                 validate_hook "$hook_file"
             done
-        fi
+        done
     fi
 fi
 

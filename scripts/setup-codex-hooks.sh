@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Deploy Codex-native hooks (PascalCase events, command handlers).
-# APM copies Cursor-format prompt hooks verbatim; Codex requires command hooks.
+# Codex requires command hooks, so the prompt hooks in packages/devcrew-hooks
+# are not sent to Codex; this script deploys the secret-write guard instead.
 # In the DevCrew repo itself (project scope) it also creates .codex/config.toml
 # with the repo's MCP servers when that file is missing.
 set -euo pipefail
@@ -79,4 +80,4 @@ if [[ "$SCOPE" == "project" && "$CODEX_DIR" == "$PACKAGE_ROOT/.codex" && -f "$CO
     echo "[+] Created Codex MCP config -> $CONFIG_TARGET"
   fi
 fi
-echo "[i] Lint/eval afterFileEdit hooks remain Cursor-only; Codex file-edit hooks are not available yet."
+echo "[i] The lint-check and eval-reminder prompt hooks are not deployed to Codex (command hooks only)."
