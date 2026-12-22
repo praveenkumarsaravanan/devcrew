@@ -116,6 +116,9 @@ it works
 - Test complete user flows (login → navigate → perform action → verify result)
 - Use page objects or equivalent abstractions if the project has them
 
+**Evidence for a UI change:**
+- A change with a user interface is run end to end locally on a non-production stage with made-up data, captured (a screenshot per key state and a short video), checked for real data, and posted on the ticket and the pull request. Steps in [references/ui-change-evidence.md](references/ui-change-evidence.md).
+
 #### Infrastructure And Image Checks
 
 When the target is IaC or image-build work:
