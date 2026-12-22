@@ -210,7 +210,7 @@ At phase transitions, compress context by:
 **Actions:**
 
 1. **Load project context:**
-   - Run the `memory-management` skill (Operation 1: Read Context) to check for `.project-context.md`.
+   - Run the `memory-management` skill (Operation 1: Read Context) to check for `.project-context.md` (in a linked worktree without its own file, it reads the main checkout's, read only, and says so).
    - If found, load stored platform configuration (tracker, execution mode, git platform) alongside discipline.
    - Run the `memory-management` skill (Operation 3: Read Memory) to load relevant `.memory.md` sections as context for the current task.
 
@@ -290,11 +290,11 @@ For quick fixes, compress the council output to a one-line Chair note:
 
 ### Phase 1: Requirements Clarification
 
-**Role:** Product Analyst (`product-analyst`). Quick fixes skip this phase. Standard changes use the light variant. Full features produce numbered requirements, acceptance criteria, edge cases, scope boundaries, and dependencies. When a ticket is given, read all of it first ([Phase Execution Reference](references/phase-execution-reference.md#phase-1-requirements)).
+**Role:** Product Analyst (`product-analyst`). Quick fixes skip this phase. Standard changes use the light variant. Full features produce numbered requirements, acceptance criteria, edge cases, scope boundaries, and dependencies. When a ticket is given, read all of it first ([Phase Execution Reference](references/phase-execution-reference.md#phase-1-requirements)). Before planning, list every repository the ticket touches and how each change is gated (feature flag, configuration, migration or backfill, deploy order across repositories), and ask the human to confirm or correct that list; give no plan, design or branch until they do ([Repositories and Gating](references/phase-execution-reference.md#repositories-and-gating)).
 
 **Handoff:** Requirements artifact or brief scope statement. For full features, activate `spec-templates` to produce the formal `.spec.md` handoff.
 
-**Checkpoint:** Confirm requirements before design or implementation. Re-evaluate task size if requirements reveal the task is smaller or larger than Phase 0 estimated.
+**Checkpoint:** Confirm requirements, and the repository and gating list, before design or implementation. Re-evaluate task size if requirements reveal the task is smaller or larger than Phase 0 estimated.
 
 ---
 

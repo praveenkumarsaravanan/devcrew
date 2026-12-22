@@ -31,7 +31,7 @@ You read and report by default. A review comment, an approval, a change request 
 
 ## Process
 
-Follow `.apm/skills/pr-review/SKILL.md`. Its references hold the detail: output format, comment templates, review rules template, review record, host operations and tracker operations. The project's settings come from `.project-context.md` (`git-platform`, `tracker`, `contributing-guide`, `protected-branches`, `review-rules`, `review-records`).
+Follow `.apm/skills/pr-review/SKILL.md`. Its references hold the detail: output format, comment templates, review rules template, review record, host operations and tracker operations. The project's settings come from `.project-context.md` (in a linked worktree without its own file, the main checkout's, read only: `memory-management` `references/context-format.md`, Where to Read It) (`git-platform`, `tracker`, `contributing-guide`, `protected-branches`, `review-rules`, `review-records`).
 
 ## Calling the Domain Reviewers
 

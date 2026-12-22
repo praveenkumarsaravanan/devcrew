@@ -86,7 +86,7 @@ The scripts handle creation; the agent handles intelligence. Both paths produce 
 
 **When:** Phase 0 of `team-workflow` or any skill that needs project configuration.
 
-1. Check for `.project-context.md` at the project root.
+1. Check for `.project-context.md` at the project root. In a linked git worktree with no file of its own, read the main checkout's file, read only, and say so; the worktree's own file wins ([Where to Read It](references/context-format.md#where-to-read-it), `scripts/find-context.sh`).
 2. If found, parse the YAML-like frontmatter section for structured values:
    - `project-name`, `discipline`, `stack`, `tracker`, `tracker-project-key`, `execution`, `git-platform`, `migration-mode`
    - Optional review fields used by `pr-review`: `contributing-guide`, `protected-branches`, `review-rules`, `review-records` (see `references/context-format.md` for defaults)
@@ -98,11 +98,12 @@ The scripts handle creation; the agent handles intelligence. Both paths produce 
 **When:** After Phase 0 detection completes for the first time, or when `/constitution` runs.
 
 1. Receive the detected/collected values from the calling skill.
-2. Check if `.project-context.md` already exists:
+2. If the context was read from the main checkout through the worktree fallback, do not write it: ask the human where the change belongs ([Where to Read It](references/context-format.md#where-to-read-it)).
+3. Check if `.project-context.md` already exists:
    - If yes (likely created by this skill's `scripts/init-context.sh`), read the existing file. Merge new values with existing values — new values take precedence for structured fields. **Enrich** the free-form sections (Architecture Overview, Technology Decisions, Team Conventions) with detail gathered from the conversation while preserving any manually-added content.
    - If no, create the file from the template in `references/context-format.md`.
-3. Write the file at the project root.
-4. Inform the user: "Project context saved to `.project-context.md`. Future runs will use these settings."
+4. Write the file at the project root.
+5. Inform the user: "Project context saved to `.project-context.md`. Future runs will use these settings."
 
 ### Operation 3: Read Memory
 

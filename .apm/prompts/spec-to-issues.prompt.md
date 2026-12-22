@@ -28,7 +28,7 @@ Break down a `.spec.md` specification file into parallelizable tasks and create 
 
 5. **Create tasks in the configured tracker:**
 
-   Read the tracker from `.project-context.md`:
+   Read the tracker from `.project-context.md` (in a linked worktree without its own file, the main checkout's, read only: `memory-management` `references/context-format.md`, Where to Read It):
 
    | Tracker | Action |
    |---------|--------|

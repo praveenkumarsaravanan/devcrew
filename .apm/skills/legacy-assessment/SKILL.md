@@ -76,7 +76,7 @@ Adjust timelines based on codebase size and team capacity.
 
 ### Step 5: Offer Tracker Integration
 
-If a task tracker is configured (from `.project-context.md` or Step 1 detection):
+If a task tracker is configured (from `.project-context.md` (in a linked worktree without its own file, the main checkout's, read only: `memory-management` `references/context-format.md`, Where to Read It) or Step 1 detection):
 
 - Offer to create an Epic/Milestone for the migration
 - Create child tickets for each migration phase with concrete action items

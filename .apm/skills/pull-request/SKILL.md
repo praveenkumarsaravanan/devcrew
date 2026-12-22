@@ -22,7 +22,7 @@ Activate this skill when:
 
 ### 1. Resolve the Platform and Base Branch
 
-**Platform.** Read `git-platform` from `.project-context.md` (`github`, `ghe`, `gitlab`, `bitbucket`, `azure-repos`). If the file or the field is missing, infer it from `git remote get-url origin` and confirm with the user. Never assume GitHub.
+**Platform.** Read `git-platform` from `.project-context.md` (in a linked worktree without its own file, the main checkout's file, read only; see `memory-management` `references/context-format.md`, Where to Read It) (`github`, `ghe`, `gitlab`, `bitbucket`, `azure-repos`). If the file or the field is missing, infer it from `git remote get-url origin` and confirm with the user. Never assume GitHub.
 
 | `git-platform` | Tool | Notes |
 | -------------- | ---- | ----- |
@@ -38,7 +38,7 @@ Exact commands per platform are in [platform-commands.md](references/platform-co
 
 1. **The user names a base** (e.g., "create a PR against `release/2.0`").
 2. **An *open* PR already exists for the current branch** — reuse its base (see the state table below).
-3. **A configured target** — a base/target branch recorded in `.project-context.md` (Team Conventions) or in the repository's contributing guide.
+3. **A configured target** — a base/target branch recorded in `.project-context.md` (Team Conventions; read as in Platform above) or in the repository's contributing guide.
 4. **The repository's default branch**, detected — never assumed:
 
 ```bash

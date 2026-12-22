@@ -87,7 +87,7 @@ Combine components in the required format. Keep the description concise and lowe
 git checkout -b <type>/<ticket>-<short-description>
 ```
 
-Branch from the latest base branch — the repository's default branch unless the user or `.project-context.md` names another:
+Branch from the latest base branch — the repository's default branch unless the user or `.project-context.md` (in a linked worktree without its own file, the main checkout's, read only: `memory-management` `references/context-format.md`, Where to Read It) names another:
 
 ```bash
 base=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD | sed 's|^origin/||')
