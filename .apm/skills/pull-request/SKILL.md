@@ -1,8 +1,9 @@
 ---
 name: pull-request
 description: >
-  Create pull requests with structured descriptions, test summaries, and
-  ticket validation. Detects discrepancies between the implementation
+  Create pull requests (or merge requests) with structured descriptions, test
+  summaries, and ticket validation on GitHub, GitHub Enterprise, GitLab,
+  Bitbucket, or Azure Repos. Detects discrepancies between the implementation
   and the ticket and flags them before the PR is submitted.
 ---
 
@@ -19,28 +20,47 @@ Activate this skill when:
 
 ## Workflow
 
-### 1. Determine the Base Branch
+### 1. Resolve the Platform and Base Branch
 
-The base branch is `**trunk**` unless:
+**Platform.** Read `git-platform` from `.project-context.md` (`github`, `ghe`, `gitlab`, `bitbucket`, `azure-repos`). If the file or the field is missing, infer it from `git remote get-url origin` and confirm with the user. Never assume GitHub.
 
-1. **The user explicitly specifies a different base** (e.g., "create a PR against `release/2.0`").
-2. **An *open* PR already exists for the current branch** — check with `gh pr view --json baseRefName,state,url` first. Only reuse an existing PR if `state` is `OPEN`.
+| `git-platform` | Tool | Notes |
+| -------------- | ---- | ----- |
+| `github` | `gh` | |
+| `ghe` | `gh` | Authenticate the host once: `gh auth login --hostname <git-host>` |
+| `gitlab` | `glab` | Self-managed: `glab auth login --hostname <git-host>`. GitLab calls a PR a *merge request*. |
+| `bitbucket` | Bitbucket MCP server if one is configured, otherwise the REST API | No first-party CLI. |
+| `azure-repos` | Azure DevOps MCP server if one is configured, otherwise `az repos pr` (Azure CLI with the `azure-devops` extension) or the REST API | |
+
+Exact commands per platform are in [platform-commands.md](references/platform-commands.md). If the tool for the platform is not installed or not authenticated, say so and ask the user how to proceed — do not fall back to a different platform's tool.
+
+**Base branch.** Resolve `<base>` in this order and stop at the first match:
+
+1. **The user names a base** (e.g., "create a PR against `release/2.0`").
+2. **An *open* PR already exists for the current branch** — reuse its base (see the state table below).
+3. **A configured target** — a base/target branch recorded in `.project-context.md` (Team Conventions) or in the repository's contributing guide.
+4. **The repository's default branch**, detected — never assumed:
 
 ```bash
-# Check if an OPEN PR already exists for this branch
+git symbolic-ref --quiet --short refs/remotes/origin/HEAD | sed 's|^origin/||'
+# If that prints nothing, ask the remote:
+git remote show origin | sed -n 's/.*HEAD branch: //p'
+```
+
+Check for an existing PR for this branch with the platform tool (GitHub shown; see the reference for the others):
+
+```bash
 gh pr view --json baseRefName,state,url 2>/dev/null
 ```
 
-Evaluate the result:
+| State | Action |
+| ----- | ------ |
+| Open | Reuse the existing PR — use its base branch and URL. Update the description after pushing. |
+| Merged | The previous PR is done. Create a **new branch** from `<base>`, commit there, and open a new PR. |
+| Closed / declined / abandoned | Same as merged — do not reopen. Create a new branch and a new PR. |
+| (no result) | No PR exists. Use the base resolved above. |
 
-| `state`   | Action                                                                                           |
-| --------- | ------------------------------------------------------------------------------------------------ |
-| `OPEN`    | Reuse the existing PR — use its base branch and URL. Update the description after pushing.       |
-| `MERGED`  | The previous PR is done. Create a **new branch** from `trunk`, commit there, and open a new PR.  |
-| `CLOSED`  | Same as `MERGED` — do not reopen. Create a new branch and a new PR.                              |
-| (no result) | No PR exists. Default base branch is `trunk`.                                                  |
-
-If the state is `MERGED` or `CLOSED`, **do not push additional commits to the old branch and do not attempt to update the closed PR.** Instead, switch to `trunk`, pull latest, create a fresh feature branch, cherry-pick or re-apply the changes, and open a new PR.
+If the PR is merged or closed, **do not push additional commits to the old branch and do not attempt to update the old PR.** Switch to `<base>`, pull latest, create a fresh feature branch, cherry-pick or re-apply the changes, and open a new PR.
 
 ### 2. Gather Context
 
@@ -121,7 +141,15 @@ If no tests are found in the diff:
 
 ### 7. Construct the PR Description
 
-Use the following template:
+**The repository's own conventions come first.** Before writing, look for:
+
+- A PR/MR template: `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`, `.gitlab/merge_request_templates/`, `.azuredevops/pull_request_template.md`, `docs/pull_request_template.md`, or `pull_request_template.md` at the root.
+- A contributing guide: `CONTRIBUTING.md` (root, `.github/`, or `docs/`), or a "Contributing" section in the README.
+
+If either exists, build the description from it: use the template's headings in its order, fill every required section, and follow the guide's rules for the title, linked tickets, sign-offs, changelog entries, and checklists. Then add any of the sections below that the template does not already cover and that apply to this change — the **Discrepancies** and **Test Plan Validation** sections are always included when they have content. Where the guide and this skill disagree (title format, required sections), the repository's guide wins.
+
+If neither exists, use the following template:
+
 
 ```markdown
 ## Summary
@@ -141,7 +169,7 @@ Use the following template:
 
 ## Discrepancies
 
-<!-- Only include if discrepancies were found in Step 4 -->
+<!-- Only include if discrepancies were found in Step 5 -->
 
 - <discrepancy description and resolution>
 
@@ -231,21 +259,40 @@ Before creating the PR, execute every test plan item and record whether it passe
 
 ### 9. Create the PR
 
-Push the branch and create the PR using the base branch resolved in Step 1:
+Push the branch, then create the PR with the tool for the platform resolved in Step 1, against the base resolved in Step 1. Write the description to a file so the same body works on every platform:
 
 ```bash
 git push -u origin HEAD
-
-gh pr create \
-  --base <base> \
-  --title "<type>(<scope>): <ticket>, <short description>" \
-  --body "$(cat <<'EOF'
-<constructed PR description from Step 7>
-EOF
-)"
 ```
 
-The PR title must follow the same commitlint format as commit messages since squash merges use the PR title as the commit message.
+```bash
+# github / ghe
+gh pr create --base <base> --title "<title>" --body-file pr-body.md
+
+# gitlab — from the platform's documentation, not run against a live account
+glab mr create --target-branch <base> --title "<title>" --description "$(cat pr-body.md)" --yes
+
+# azure-repos — from the platform's documentation, not run against a live account
+# Prepare pr-description.md first (4,000-character limit, see below).
+az repos pr create --target-branch <base> --title "<title>" --description "$(cat pr-description.md)"
+```
+
+**Azure Repos limits a PR description to 4,000 characters**, so on `azure-repos` the description is sent from a second file, `pr-description.md`. Always create that file before running `az repos pr create` or `az repos pr update` — an absent file would produce a PR with an empty description. Count first:
+
+```bash
+wc -m < pr-body.md
+```
+
+- **4,000 characters or fewer:** `cp pr-body.md pr-description.md`.
+- **More than 4,000:** do not let the call fail and do not cut the text blindly. Write a shortened `pr-description.md` (Summary, Ticket, Discrepancies, failed test-plan items, under 4,000 characters) that ends with a pointer to the full text, create the PR with it, and post the full `pr-body.md` as the first comment on the PR, as a closed thread so it does not block completion. The exact steps are in [platform-commands.md](references/platform-commands.md).
+
+Apply the same rule on any platform that rejects a description for length.
+
+**Commands that have not been run.** The create and update commands for GitLab, Bitbucket and Azure Repos in this skill and in [platform-commands.md](references/platform-commands.md) are from the platform's documentation, not run against a live account. If one fails, check the tool's `--help` or the platform's API reference and adjust rather than retrying, and tell the user which command needed correcting.
+
+For `bitbucket`, and for `azure-repos` without the Azure CLI, use the configured MCP server or the REST call in [platform-commands.md](references/platform-commands.md). Delete `pr-body.md` (and `pr-description.md`) afterwards — do not commit them.
+
+**Title.** Follow the repository's contributing guide if it defines a PR title format. Otherwise use the commit convention from the `commit-message` skill — `<type>(<scope>): <ticket>, <short description>` — because squash merges use the PR title as the commit message.
 
 ### 10. Post-Creation
 
@@ -259,45 +306,35 @@ After the PR is created:
 
 When committing to a branch that already has an open PR, the PR description must be revisited and updated to reflect the new changes. Stale descriptions mislead reviewers.
 
-**Detection:** Before any push to a branch, check for an existing PR:
-
-```bash
-gh pr view --json number,title,body,url 2>/dev/null
-```
+**Detection:** Before any push to a branch, check for an existing open PR with the platform tool from Step 1 (`gh pr view`, `glab mr list --source-branch <branch> --all`, `az repos pr list --source-branch <branch> --status all`, or the MCP/REST equivalent).
 
 If a PR exists, after pushing the new commits:
 
 1. **Re-gather context** — run the same diff and log commands from Step 2 against the full PR range (all commits from base to HEAD, not just the new ones).
 2. **Re-run ticket validation** — repeat Step 5 to check for new discrepancies introduced by the latest changes.
-3. **Update the description** — revise the Summary, Changes, Testing, and Discrepancies sections to cover the entire PR scope. Do not just append — rewrite sections so the description reads as a coherent whole.
-4. **Update the PR:**
-
-```bash
-gh pr edit <number> --body "$(cat <<'EOF'
-<updated PR description>
-EOF
-)"
-```
-
+3. **Update the description** — revise the Summary, Changes, Testing, and Discrepancies sections (or the repository template's equivalents) to cover the entire PR scope. Do not just append — rewrite sections so the description reads as a coherent whole.
+4. **Update the PR** — `gh pr edit <number> --body-file pr-body.md`, `glab mr update <number> --description "$(cat pr-body.md)"`, `az repos pr update --id <number> --description "$(cat pr-description.md)"` (recreate `pr-description.md` from the new body first, as in Step 9), or the MCP/REST equivalent. The GitLab and Azure Repos forms are from the platform's documentation, not run against a live account.
 5. **Update the title** if the scope or type of change has shifted (e.g., a `docs` PR that now includes a `fix`).
-
-```bash
-gh pr edit <number> --title "<updated title>"
-```
 
 ## Guardrails
 
 - **Never create a PR without validating the test plan.** Every test plan item must be executed and marked as ✅, ❌, or ⬜ before the PR is created. If any item is ❌, warn the user and get explicit confirmation before proceeding.
 - **Never create a PR without analyzing the diff.** Read all changes, not just the latest commit.
 - **Never push to an existing PR without updating the description.** After every push to a branch with an open PR, re-read the full diff and revise the PR body. A stale description that doesn't reflect the current state of the branch is actively harmful to reviewers.
-- **Never update a merged or closed PR.** Always check `state` from `gh pr view`. If the PR is `MERGED` or `CLOSED`, create a new branch from `trunk` and open a fresh PR. Do not push to the old branch or edit the old PR.
+- **Never update a merged or closed PR.** Always check the PR state first. If it is merged or closed, create a new branch from the base branch and open a fresh PR. Do not push to the old branch or edit the old PR.
 - **Re-validate the test plan on PR updates.** When updating an existing PR, re-run the test plan validation. New commits may have fixed failures or introduced new ones. Update the ✅/❌/⬜ markers accordingly.
 - **Always validate against the ticket.** If the issue tracker is unavailable, ask the user for ticket details manually.
 - **Flag missing tests explicitly.** Do not silently skip the testing section.
 - **Do not suppress discrepancies.** Always surface mismatches between the ticket and the implementation, even if minor. Let the user decide how to handle them.
-- **PR title must match commitlint format.** The commitlint convention applies to squash merge commits which use the PR title.
-- **Never push to trunk directly.** Always create the PR from a feature branch. Default base branch is `trunk` unless the user specifies otherwise or a PR already exists for the branch with a different base.
+- **PR title must match the repository's convention.** Use the contributing guide's title format when it defines one; otherwise the commit convention applies, because squash merges use the PR title as the commit message.
+- **Never push to the base branch directly.** Always create the PR from a feature branch.
+- **Never hard-code the platform or the base branch.** Use `git-platform` from `.project-context.md` and the resolved base from Step 1. Do not assume `gh`, `main`, or `trunk`.
+- **The repository's template and contributing guide win.** When they exist, the description follows them; this skill's template is the fallback.
 - **Include the full checklist.** Do not remove checklist items — leave them unchecked if not applicable so reviewers can see what was considered.
+
+## References
+
+- [Platform commands](references/platform-commands.md) — view, create, and update commands for GitHub, GitHub Enterprise, GitLab, Bitbucket, and Azure Repos
 
 ## See Also
 

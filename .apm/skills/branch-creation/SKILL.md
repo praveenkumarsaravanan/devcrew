@@ -87,10 +87,14 @@ Combine components in the required format. Keep the description concise and lowe
 git checkout -b <type>/<ticket>-<short-description>
 ```
 
-If the branch should track a remote base branch:
+Branch from the latest base branch — the repository's default branch unless the user or `.project-context.md` names another:
 
 ```bash
-git checkout -b <type>/<ticket>-<short-description> origin/trunk
+base=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD | sed 's|^origin/||')
+# origin/HEAD is missing in some clones — ask the remote instead:
+[ -n "$base" ] || base=$(git remote show origin | sed -n 's/.*HEAD branch: //p')
+git fetch origin "$base"
+git checkout -b <type>/<ticket>-<short-description> "origin/$base"
 ```
 
 ### 5. Confirm
@@ -102,7 +106,7 @@ Print the created branch name and confirm the user is on the correct base branch
 - **Always include the ticket.** Branches without tickets break traceability and may be rejected by CI.
 - **Use kebab-case for the description.** No underscores, camelCase, or spaces.
 - **Keep it short.** Branch names over 60 characters cause issues with some tools.
-- **Branch from the correct base.** Default to `trunk` unless the user specifies otherwise.
+- **Branch from the correct base.** Default to the repository's detected default branch unless the user or `.project-context.md` specifies otherwise. Do not assume `main` or `trunk`.
 - **Check for existing branches.** Before creating, run `git branch -a | grep <ticket>` to avoid duplicates.
 
 ## See Also

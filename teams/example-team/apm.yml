@@ -1,0 +1,8 @@
+name: example-team-standards
+version: "1.0.0"
+description: "Example Tier 2 team package — layers team standards on top of DevCrew"
+dependencies:
+  apm:
+    # Tier 1, pinned to a release tag. Bump the tag deliberately when you adopt a new DevCrew release.
+    - git: "https://github.com/praveenkumarsaravanan/devcrew.git"
+      ref: v1.6.0

@@ -75,7 +75,7 @@ Memory is organized in three tiers to stay within context window limits (~25 KB 
 
 These files can be created in two ways:
 
-1. **Script-based (deterministic):** `scripts/init-context.sh` and `scripts/init-memory.sh` create minimal template files with interactive terminal prompts. These run automatically during `apm install` (via `scripts.setup`) or can be invoked manually. This ensures files exist even without an AI agent.
+1. **Script-based (deterministic):** `scripts/bootstrap.sh` in this skill creates both files in one step by running `scripts/init-context.sh` (interactive prompts; `--yes` never prompts, and `--tracker`, `--tracker-key`, `--git-platform`, `--discipline` and the other options in `--help` set values directly) and `scripts/init-memory.sh`. The scripts ship with the skill, so `apm install` deploys them into every project that depends on DevCrew — run `bash .agents/skills/memory-management/scripts/bootstrap.sh` from the project root (`.claude/skills/...` on Claude-only installs). APM does not run package scripts during `apm install`; this is a manual step. It ensures the files exist even without an AI agent.
 2. **Agent-driven (intelligent):** On the first `team-workflow` run, the agent detects existing files and **enriches** them — filling in architecture overviews, technology decision rationale, and other context that only a conversational agent can gather. If no files exist, the agent creates them from scratch.
 
 The scripts handle creation; the agent handles intelligence. Both paths produce the same file format.
@@ -98,7 +98,7 @@ The scripts handle creation; the agent handles intelligence. Both paths produce 
 
 1. Receive the detected/collected values from the calling skill.
 2. Check if `.project-context.md` already exists:
-   - If yes (likely created by `scripts/init-context.sh`), read the existing file. Merge new values with existing values — new values take precedence for structured fields. **Enrich** the free-form sections (Architecture Overview, Technology Decisions, Team Conventions) with detail gathered from the conversation while preserving any manually-added content.
+   - If yes (likely created by this skill's `scripts/init-context.sh`), read the existing file. Merge new values with existing values — new values take precedence for structured fields. **Enrich** the free-form sections (Architecture Overview, Technology Decisions, Team Conventions) with detail gathered from the conversation while preserving any manually-added content.
    - If no, create the file from the template in `references/context-format.md`.
 3. Write the file at the project root.
 4. Inform the user: "Project context saved to `.project-context.md`. Future runs will use these settings."

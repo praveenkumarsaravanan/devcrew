@@ -1,0 +1,21 @@
+# Team governance boundaries. These keys are a DevCrew review convention: they
+# tell reviewers which Tier 1 primitives this package may replace. APM itself
+# does not read or enforce them.
+
+override_scope:
+  # Tier 1 primitives this team package is allowed to override (paths under .apm/)
+  allow:
+    - instructions/coding-standards.instructions.md
+  # Tier 1 primitives that must never be overridden
+  deny:
+    - instructions/security-baseline.instructions.md
+    - instructions/governance.instructions.md
+
+required_instructions:
+  # Instructions that projects consuming this package must keep active
+  - instructions/coding-standards.instructions.md
+
+contact:
+  team: example-team
+  channel: "<team-chat-channel>"
+  owner: "<team-lead>"

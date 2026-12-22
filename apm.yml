@@ -8,6 +8,7 @@ scripts:
   install-global: "bash scripts/install-global.sh"
   codex-hooks: "bash scripts/setup-codex-hooks.sh"
   release: "bash .apm/skills/git-release-tag/scripts/release.sh"
+  bootstrap: "bash .apm/skills/memory-management/scripts/bootstrap.sh"
   init-context: "bash scripts/init-context.sh"
   init-memory: "bash scripts/init-memory.sh"
   triage-setup: "bash scripts/triage-setup.sh"
