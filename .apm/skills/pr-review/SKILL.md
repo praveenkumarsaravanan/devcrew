@@ -33,7 +33,7 @@ Do NOT activate for:
 ## Before the First Review
 
 1. **Load project context.** Read `.project-context.md` (see `project-detection`; in a linked worktree without its own file, the main checkout's file, read only). Use `git-platform`, `tracker`, and the optional `contributing-guide`, `protected-branches`, `review-rules`, `review-records` and `review-stamp` fields. When a field is missing, use the default: detect the host from the PR URL, `CONTRIBUTING.md`, `release/*`, `.memory/review-rules.md`, `.memory/reviews/`, `comments`. `review-stamp: chat` or `none` holds only while `review-records` is not `none`; with no records the stamp stays on everywhere (`review-record.md`, "Version Stamp").
-2. **Load the review rules.** Read the project's rules file. If it does not exist, copy [references/rules-template.md](references/rules-template.md) to that path, tell the human it was created, and continue. Rules are cited below by id (R1 to R19). A rule switched `off` in the project's file is skipped, except R1 to R4, R9 and R10: these are always on, an `off` on them is ignored, and the review says so. Note the file's `Rules version` for the stamp and the record.
+2. **Load the review rules.** Read the project's rules file. If it does not exist, copy [references/rules-template.md](references/rules-template.md) to that path, tell the human it was created, and continue. Rules are cited below by id (R1 to R20). A rule switched `off` in the project's file is skipped, except R1 to R4, R9 and R10: these are always on, an `off` on them is ignored, and the review says so. A project file made from an older template may lack a default rule added since (such as R20): apply that rule as `on` anyway, and propose under Low adding its row, with the template's id, or the next free id if the file already uses that one for a learned rule. Note the file's `Rules version` for the stamp and the record.
 3. **Read the references once per session:** [output-format.md](references/output-format.md), [comment-templates.md](references/comment-templates.md), [review-record.md](references/review-record.md), and the sections of [host-operations.md](references/host-operations.md) and [tracker-operations.md](references/tracker-operations.md) for this project's host and tracker.
 4. **Check access.** Confirm the host CLI, MCP server or API token works with one read call. If it does not, say what is missing and stop; do not review from memory or from a pasted fragment without saying so.
 
@@ -97,7 +97,7 @@ Each "no" is a finding.
 
 ### 6. Rate
 
-Rate each finding Critical, Medium or Low as defined in `output-format.md`. The project's rules decide what is Critical. Findings from `code-review` checklists and reviewer agents arrive as Critical / Warning / Suggestion; convert them with the mapping table in `output-format.md`.
+Rate each finding Critical, Medium or Low as defined in `output-format.md`, by its effect on the result (R20, "Rate by Effect on the Result" in `output-format.md`): a correct output whose only extra is a note, warning or review comment a person can resolve is Medium at most, never Critical. The project's rules decide what else is Critical. Findings from `code-review` checklists and reviewer agents arrive as Critical / Warning / Suggestion; convert them with the mapping table in `output-format.md`.
 
 ### 7. Report
 

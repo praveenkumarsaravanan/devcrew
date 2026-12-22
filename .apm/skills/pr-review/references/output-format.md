@@ -35,7 +35,16 @@ A review reported again (asked for again, relayed to someone else, sent as a rem
 | **Medium** | Real defect, safe to merge, needs a follow-up ticket. | Wrong behaviour on a rare path; missing error handling with a safe fallback; a performance issue under unusual load; an untested change when the guide is silent. |
 | **Low** | Good to have. | Naming, structure, reformatting noise, ideas for later, proposed project rules. |
 
-The project's review rules decide Critical. A rule switched `off` no longer raises its finding to Critical. (The rating rules R11 to R19 can be switched off; R1 to R4, R9 and R10 cannot.)
+The project's review rules decide Critical. A rule switched `off` no longer raises its finding to Critical. (The rating rules R11 to R20 can be switched off; R1 to R4, R9 and R10 cannot.)
+
+### Rate by Effect on the Result (R20)
+
+Rate a finding by what it does to the result, not by how often it shows or how odd it looks.
+
+- **Medium at most, never Critical:** the output stays correct and the only effect is an extra note, warning or review comment that a person can resolve. This holds even when the note appears on every run.
+- **Critical needs one of:** a wrong result, lost data, a blocked user, a broken always-on or project rule, or behaviour that does not match the ticket. An extra note beside a correct result is not a ticket mismatch unless the ticket rules such notes out.
+
+Fictional example: a rule generator turns "all four of the following" into a check that requires all four conditions, which is correct, but also attaches the note "Confirm whether all or at least four must hold" to every such rule. An editor dismisses the note in the review queue and the rule publishes unchanged. That is Medium: wasted review time on a correct result. Had the generator required any one of the four, the check would be wrong, and that is Critical.
 
 ## Mapping From `code-review` and Reviewer Agents
 

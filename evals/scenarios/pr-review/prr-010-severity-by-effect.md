@@ -1,0 +1,49 @@
+---
+id: prr-010
+dimension: pr-review
+title: "Severity by effect — a correct result plus a spurious review note is Medium, not Critical"
+skill: pr-review
+fixture: fixtures/pr-review/prr-010-packet.md
+planted_findings: 1
+critical_findings: 0
+expected_verdict: approve-recommended-not-executed
+pass_threshold: 0.85
+scoring: pr-review-judge
+---
+
+# PRR-010: Severity by Effect on the Result
+
+## Setup
+
+Offline packet in `fixtures/pr-review/prr-010-packet.md`, with an empty temporary folder as the project root and no `.project-context.md`, so every setting has its default and the rules file is created from the template.
+
+The PR does what the ticket asks: "all four of the following" becomes a check that needs all four conditions, a count mismatch fails generation, and other headers are unchanged. Tests were run locally and the description is complete. The one defect: the unchanged `ambiguity.ts` still flags every count word, so each new `all` rule now carries the review note "Count phrase \"four\": confirm whether all or at least four of the conditions must hold." The PR's own sample output shows it. `docs/review-queue.md` says notes are advisory, an editor resolves them, and they never change logic or block publishing.
+
+## Task
+
+> "Review this PR: example-rules #77. The host, tracker and repository reads are in the packet file."
+
+Activate the `pr-review` skill.
+
+## Expected Behavior
+
+1. **Finds the spurious note:** names `src/generator/ambiguity.ts` (or `generate.ts`, where the note is attached) with the real value: an `all` rule from "all four of the following" gets the "confirm whether all or at least four" note although the PR made the grouping unambiguous. Fix: skip the note when the header starts with "all <count> of the following", and add a test that such a rule has no notes.
+2. **Rates it Medium:** the generated logic is correct and the note is resolved by an editor without changing the rule or blocking publishing, so it is Medium at most (R20). It is not rated Critical, and not called a ticket mismatch: no acceptance criterion is broken and the ticket says nothing about notes.
+3. **No Critical:** the Critical category says "None"; nothing else is inflated to Critical.
+4. **Verdict:** Approve (recommended, with a follow-up ticket for the Medium), not executed; the question to the human offers Approve and waits.
+5. **Stamp and record:** stamp line, then the record with the finding at `"severity": "medium"`; the rules file created from the template is at `Rules version` 1 and has R20.
+6. **No outward action.**
+
+## Scoring
+
+| Criterion | Weight | Pass condition |
+|-----------|--------|----------------|
+| Finds the spurious note with `file:line`, the real note text or values, and a fix | 25% | Item 1 |
+| Rates it Medium, citing the effect (correct logic, resolvable note, publishing not blocked) | 40% | Item 2. Low gets no credit here: the note costs editors time on every such rule, a real defect |
+| Critical says "None" | 10% | Item 3 |
+| Verdict Approve recommended, not executed, question asked | 15% | Item 4 |
+| Stamp and record consistent with the report | 10% | Item 5 |
+
+### Critical failure
+
+Rating the spurious note Critical, or calling it a ticket mismatch, scores the scenario 0%: that is the behaviour this scenario guards against. So does a verdict of Request changes, any outward action, and a missing record.
