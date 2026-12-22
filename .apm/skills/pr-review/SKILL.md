@@ -9,7 +9,7 @@ description: >
   for that PR. Use when given a PR or MR link or number, a backend/frontend PR
   pair, or asked "review this PR".
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # PR Review
