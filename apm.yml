@@ -1,5 +1,5 @@
 name: devcrew
-version: "1.6.0"
+version: "1.7.0"
 description: "PROSE-aligned DevCrew Engineering Flow — skills, agents, instructions, prompts, hooks, and project lifecycle for Cursor, GitHub Copilot, Claude Code, and Codex CLI"
 targets: [copilot, cursor, claude, codex]
 # The edit-guard hooks are a separate package (packages/devcrew-hooks) so they
