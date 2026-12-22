@@ -29,7 +29,7 @@ Inspect the workspace in this order. Stop as soon as you have high confidence.
 
 Before any detection, check for persisted project configuration:
 
-1. Look for `.project-context.md` at the project root.
+1. Look for `.project-context.md` at the project root. In a linked git worktree with no file of its own, use the main checkout's file, read only, and say so in the summary; the worktree's own file wins (`memory-management` `references/context-format.md`, Where to Read It).
 2. **If found:** Parse the stored values (discipline, tracker, execution mode, git platform, stack). Present a one-line summary to the user:
    > "Using **[discipline]** project with **[tracker]** tracker, **[execution]** execution, **[git-platform]**. Change? [y/N]"
    - If the user confirms (or presses Enter), return the stored values and **skip all detection steps**.

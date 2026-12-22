@@ -2,6 +2,12 @@
 
 This file lives at the **project root** and stores platform configuration, project identity, and team conventions. It is committed to version control and shared across the team.
 
+## Where to Read It
+
+Read `.project-context.md` at the root of the current working tree. In a linked git worktree (`git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`) that has no file of its own, read the main checkout's file instead: the directory above `--git-common-dir`, when that directory is named `.git`. That fallback is read only, and the agent says it used it ("Using `.project-context.md` from the main checkout at `<path>`"). A file in the worktree itself always wins. `scripts/find-context.sh` prints which file to read and where it came from.
+
+Never write to the main checkout's file from a worktree. When a value read through the fallback must change, tell the human and ask whether to change it in the main checkout or create a file in this worktree, which would then win for this worktree only.
+
 ## Frontmatter Fields
 
 The file begins with a YAML-style frontmatter block delimited by `---`:

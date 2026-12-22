@@ -22,7 +22,7 @@ Activate this skill when:
 
 ### 1. Resolve the Platform and Base Branch
 
-**Platform.** Read `git-platform` from `.project-context.md` (`github`, `ghe`, `gitlab`, `bitbucket`, `azure-repos`). If the file or the field is missing, infer it from `git remote get-url origin` and confirm with the user. Never assume GitHub.
+**Platform.** Read `git-platform` from `.project-context.md` (in a linked worktree without its own file, the main checkout's file, read only; see `memory-management` `references/context-format.md`, Where to Read It) (`github`, `ghe`, `gitlab`, `bitbucket`, `azure-repos`). If the file or the field is missing, infer it from `git remote get-url origin` and confirm with the user. Never assume GitHub.
 
 | `git-platform` | Tool | Notes |
 | -------------- | ---- | ----- |

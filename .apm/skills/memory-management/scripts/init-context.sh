@@ -102,6 +102,14 @@ if [[ -f "$CONTEXT_FILE" ]]; then
   exit 0
 fi
 
+# A linked git worktree reads the main checkout's file when it has none of its
+# own; creating one here would shadow it, so leave it to the human.
+found=$(bash "$(dirname "${BASH_SOURCE[0]}")/find-context.sh" 2>/dev/null || true)
+if [[ "$found" == main-checkout\ * ]]; then
+  ok "Using the main checkout's ${found#main-checkout } — skipping (create one here only to override it for this worktree)"
+  exit 0
+fi
+
 # ── Detect defaults ──────────────────────────────────────────────────────────
 
 DEFAULT_NAME=$(basename "$(pwd)")

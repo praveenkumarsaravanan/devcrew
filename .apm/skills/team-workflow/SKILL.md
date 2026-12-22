@@ -210,7 +210,7 @@ At phase transitions, compress context by:
 **Actions:**
 
 1. **Load project context:**
-   - Run the `memory-management` skill (Operation 1: Read Context) to check for `.project-context.md`.
+   - Run the `memory-management` skill (Operation 1: Read Context) to check for `.project-context.md` (in a linked worktree without its own file, it reads the main checkout's, read only, and says so).
    - If found, load stored platform configuration (tracker, execution mode, git platform) alongside discipline.
    - Run the `memory-management` skill (Operation 3: Read Memory) to load relevant `.memory.md` sections as context for the current task.
 

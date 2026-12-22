@@ -64,7 +64,8 @@ evals/
   baselines/               # Before/after comparison protocol
   fixtures/                # Sample code for quality-gate and standards scenarios; offline PR packets under fixtures/pr-review/
   tests/                   # Script tests (python3 evals/tests/test_review_stats.py;
-                           #   bash evals/tests/test_install_preserves_user_files.sh — install scripts keep user files)
+                           #   bash evals/tests/test_install_preserves_user_files.sh — install scripts keep user files;
+                           #   bash evals/tests/test_worktree_context_fallback.sh — a worktree reads the main checkout's .project-context.md)
   report-template.md       # Template for recording eval results
 ```
 

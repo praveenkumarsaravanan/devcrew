@@ -26,7 +26,7 @@ Not for: the go/no-go decision (`release-manager` agent, `/release-readiness`), 
 
 ## Settings
 
-Read these from `.project-context.md` (`release-train:` block, keys in `memory-management` `references/context-format.md`) or the team's overlay. Ask once for any that is missing, and never guess a repo, environment or pipeline.
+Read these from `.project-context.md` (in a linked worktree without its own file, the main checkout's file, read only; see `memory-management` `references/context-format.md`, Where to Read It) (`release-train:` block, keys in `memory-management` `references/context-format.md`) or the team's overlay. Ask once for any that is missing, and never guess a repo, environment or pipeline.
 
 | Setting | Example |
 |---|---|
