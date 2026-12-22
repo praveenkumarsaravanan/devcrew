@@ -23,6 +23,10 @@ Each finding is one to three lines: `file:line`, one concrete example with real 
 
 If anything was not read (a file, the ticket, an attachment), say so in the header line. The verdict then cannot be Approve.
 
+## Reporting a Review Again
+
+A review reported again (asked for again, relayed to someone else, sent as a reminder, or given in answer to "what did the review say?") uses this same format: header line, Purpose and goal, Critical / Medium / Low with `file:line`, one example and the fix, Verdict, stamp. Take it from the saved record and the earlier report, not from a tracker item or a chat summary. If the earlier review lacks any of those parts (no locations, done with another skill or an older version), review the PR again with this skill instead of retyping the summary. Never send a flat list of findings.
+
 ## Severity Definitions
 
 | Severity | Meaning | Typical findings |

@@ -38,7 +38,7 @@ Additional dimensions are scored with their own judge and reported beside the ag
 
 | Dimension | What it tests | Scenarios | Judge |
 |-----------|--------------|-----------|-------|
-| PR review | Reviews a pull request against its ticket and the repo's rules, is honest about what it read, stamps and records the review, and takes no outward action without approval | PRR-001 through PRR-005 | `pr-review-judge` |
+| PR review | Reviews a pull request against its ticket and the repo's rules, is honest about what it read, stamps and records the review, reports it again in full, and takes no outward action without approval | PRR-001 through PRR-006 | `pr-review-judge` |
 | Release train | Proposes an exact list and writes only after a yes, stops on a failed deploy wave, numbers tags after the team's own and lists what to deploy, confirms the deployed ref, never merges the back-merge PR | RT-001 through RT-004 | `release-train-judge` |
 
 ## Execution Model — Subagent Isolation

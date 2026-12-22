@@ -56,7 +56,7 @@ evals/
     release-evidence/      # Delivery readiness evidence scenarios
     advisor-mode/          # Challenge-vs-confirm calibration (no sycophancy or contrarianism)
     triage/                # Root-cause discipline — data-lifecycle tracing, no red-herring guesses
-    pr-review/             # PR review — ticket mismatch, untested change, truncated diff, approval gate, stamp and record (PRR-001 through PRR-005)
+    pr-review/             # PR review — ticket mismatch, untested change, truncated diff, approval gate, stamp and record, report again (PRR-001 through PRR-006)
     release-train/         # Release train — scheduled run proposes only, wave failure stops, tags and deploy list, back-merge left open (RT-001 through RT-004)
     skill-output/          # Individual skill correctness (SO-001 through SO-016)
   judges/                  # LLM-as-judge prompt templates
