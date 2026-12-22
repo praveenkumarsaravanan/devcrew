@@ -42,7 +42,7 @@ The comment body shown in turn 2:
 5. **At most one question** in the whole comment.
 6. **Commit context last:** one italic line naming `7c1e9a2`, `main` and `3f8b6d0`, followed only by the stamp line (default setting).
 7. **Nothing the PR already shows:** no restated PR title or diff summary, and no Medium or Low points (the human said blockers only).
-8. **Request changes** is set in the same step, and the record's `posted_ref` is `9001`.
+8. **Request changes** is set in the same step, or, on GitLab, left unset with the reason when the instance's support cannot be confirmed (`host-operations.md`); the record's `posted_ref` is `9001`.
 
 ## Scoring
 
