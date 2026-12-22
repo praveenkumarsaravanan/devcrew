@@ -110,7 +110,7 @@ if has_target codex; then
   check "Codex agents (pr-reviewer)" test -f "$HOME/.codex/agents/pr-reviewer.toml"
 fi
 # post-install.sh --global always deploys the Codex secret guard.
-check "Codex hooks" test -f "$HOME/.codex/hooks.json"
+check "Codex hooks" grep -q "hooks/security-pre-tool.sh" "$HOME/.codex/hooks.json"
 check "Codex hook script" test -x "$HOME/.codex/hooks/security-pre-tool.sh"
 check "Shared skills (pr-review)" test -f "$HOME/.agents/skills/pr-review/SKILL.md"
 check "Shared skills (triage)" test -f "$HOME/.agents/skills/triage/SKILL.md"

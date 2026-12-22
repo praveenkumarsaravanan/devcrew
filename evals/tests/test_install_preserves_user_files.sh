@@ -12,6 +12,10 @@
 #   Part 2 — project: the same for a project that depends on DevCrew
 #                     (`apm install` + scripts/post-install.sh, twice).
 #
+# Both parts also start with a Codex hooks.json of the user's own: it must keep
+# its entries, gain DevCrew's handler once, be backed up once, and be
+# byte-identical after the second run.
+#
 # Exit 0 when every check passes, 1 otherwise.
 set -uo pipefail
 
@@ -63,6 +67,64 @@ check_present() {
   for file in "$@"; do
     if [[ -e "$file" ]]; then pass; else fail "$stage: DevCrew did not install ${file#"$WORK"/}"; fi
   done
+}
+
+# A user's own Codex hooks.json: one handler beside where DevCrew adds its own
+# (PreToolUse) and one under an event DevCrew does not use.
+seed_codex_hooks() {
+  mkdir -p "$(dirname "$1")"
+  cat > "$1" <<'JSON'
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "hooks/my-own-check.sh", "timeout": 5 }]
+      }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "hooks/my-own-stop.sh" }] }
+    ]
+  },
+  "myOwnSetting": true
+}
+JSON
+  cp "$1" "$1.seed"
+}
+
+# check_codex_hooks <stage> <hooks.json>: valid JSON, the user's entries intact,
+# DevCrew's handler present exactly once, and the one-time backup equal to the
+# file as the user had it.
+check_codex_hooks() {
+  local stage="$1" file="$2" verdict
+  verdict=$(python3 - "$file" "$file.seed" <<'PY' 2>&1
+import json, sys
+try:
+    data = json.load(open(sys.argv[1]))
+except Exception as error:
+    print(f"not valid JSON ({error})"); sys.exit(0)
+seed = json.load(open(sys.argv[2]))
+problems = []
+if data.get("myOwnSetting") is not True:
+    problems.append("top-level user key lost")
+if data.get("hooks", {}).get("Stop") != seed["hooks"]["Stop"]:
+    problems.append("user Stop hook changed or lost")
+pre = data.get("hooks", {}).get("PreToolUse", [])
+if seed["hooks"]["PreToolUse"][0] not in pre:
+    problems.append("user PreToolUse group changed or lost")
+ours = [h for g in pre for h in g.get("hooks", []) if h.get("command") == "hooks/security-pre-tool.sh"]
+if len(ours) != 1:
+    problems.append(f"expected 1 DevCrew handler, found {len(ours)}")
+print("; ".join(problems))
+PY
+  )
+  if [[ -z "$verdict" ]]; then pass; else fail "$stage: ${file#"$WORK"/}: $verdict"; fi
+  if cmp -s "$file.devcrew-backup" "$file.seed"; then pass; else fail "$stage: ${file#"$WORK"/}.devcrew-backup is not the user's original file"; fi
+}
+
+# check_unchanged <stage> <file> <copy taken after the previous run>
+check_unchanged() {
+  if cmp -s "$2" "$3"; then pass; else fail "$1: ${2#"$WORK"/} is not byte-identical after a rerun"; fi
 }
 
 run_logged() {
@@ -124,10 +186,18 @@ DEVCREW_GLOBAL=(
   "$HOME/.codex/hooks/security-pre-tool.sh"
 )
 
+seed_codex_hooks "$HOME/.codex/hooks.json"
+
 for run in first second; do
   run_logged "$WORK/global-$run.log" bash "$WORK/devcrew/scripts/install-global.sh"
   check_seeded "global, $run run"
   check_present "global, $run run" "${DEVCREW_GLOBAL[@]}"
+  check_codex_hooks "global, $run run" "$HOME/.codex/hooks.json"
+  if [[ "$run" == first ]]; then
+    cp "$HOME/.codex/hooks.json" "$WORK/global-codex-hooks.after-first"
+  else
+    check_unchanged "global, second run" "$HOME/.codex/hooks.json" "$WORK/global-codex-hooks.after-first"
+  fi
 done
 
 # ── Part 2: per-project install ──────────────────────────────────────────────
@@ -162,6 +232,8 @@ seed_tracked "$PROJECT/.github/instructions/my-rule.instructions.md"
 seed_tracked "$PROJECT/.cursor/commands/triage.md"
 seed_tracked "$PROJECT/.claude/commands/triage.md"
 
+seed_codex_hooks "$PROJECT/.codex/hooks.json"
+
 DEVCREW_PROJECT=(
   "$PROJECT/.agents/skills/pr-review/SKILL.md"
   "$PROJECT/.claude/skills/pr-review/SKILL.md"
@@ -181,6 +253,12 @@ for run in first second; do
   fi
   check_seeded "project, $run run"
   check_present "project, $run run" "${DEVCREW_PROJECT[@]}"
+  check_codex_hooks "project, $run run" "$PROJECT/.codex/hooks.json"
+  if [[ "$run" == first ]]; then
+    cp "$PROJECT/.codex/hooks.json" "$WORK/project-codex-hooks.after-first"
+  else
+    check_unchanged "project, second run" "$PROJECT/.codex/hooks.json" "$WORK/project-codex-hooks.after-first"
+  fi
 done
 
 echo ""
