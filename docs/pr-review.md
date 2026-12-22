@@ -62,5 +62,5 @@ No extra MCP servers are required. Optional CLI, REST or MCP setup per host (Git
 | Skill | `.apm/skills/pr-review/SKILL.md` (+ `references/`, `scripts/review-stats.py`) |
 | Agent | `.apm/agents/pr-reviewer.agent.md` |
 | Governance rule | `.apm/instructions/governance.instructions.md`, "Outward Pull Request Actions" |
-| Evals | `evals/scenarios/pr-review/` (PRR-001 to PRR-008), `evals/judges/pr-review-judge.md` |
+| Evals | `evals/scenarios/pr-review/` (PRR-001 to PRR-009), `evals/judges/pr-review-judge.md` |
 | Script tests | `evals/tests/test_review_stats.py` |

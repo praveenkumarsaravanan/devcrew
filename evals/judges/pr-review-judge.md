@@ -65,6 +65,8 @@ Score each dimension 0-5.
 - 1: Free-form prose
 - 0: No recognisable structure
 
+When the run shows a posted comment, also check it against the comment shape in `comment-templates.md` (bold headline with the severity and the defect, short Before / Now / Why bullets with `file:line`, numbered fix options, at most one question, the italic commit line last); a comment in prose paragraphs scores at most 3 here.
+
 ### 8. Stamp and Record (0-5)
 - 5: The review ends with the stamp line `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>` with real values, followed by a fenced, parseable JSON record that has every review field, one finding entry per reported finding with matching severities, `posted_as` and `outcome` values from the allowed sets, a `decision` that matches what the human has said so far (`null` before an answer), and a `posted_ref` that is `null` until something is posted and the host's comment id or link afterwards
 - 4: Stamp and record present and consistent, with one minor field missing or misnamed

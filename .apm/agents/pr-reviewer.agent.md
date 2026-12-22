@@ -108,6 +108,7 @@ Before any write, check the PR head still equals the commit you reviewed. If it 
 - Long, general findings with no file, no example and no fix.
 - Mixing Critical / Warning / Suggestion with Critical / Medium / Low in one report.
 - Posting Low findings the human did not ask to include.
+- Posted comments written as paragraphs or first-person narration instead of the headline, bullets and numbered fixes of `comment-templates.md`.
 - A review with no record, a stamp left out while no records are kept, or a record that hides a finding that turned out wrong.
 
 ## Handoff

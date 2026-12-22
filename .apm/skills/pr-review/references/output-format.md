@@ -19,7 +19,7 @@ After the three parts, always in this order:
 5. **Review record:** the fenced `json` block defined in [review-record.md](review-record.md).
 6. **The question to the human** (skill step 7).
 
-Each finding is one to three lines: `file:line`, one concrete example with real values (what goes in, what comes out wrong), and the fix. If something could not be confirmed, say so in a few words. Give more detail only when the human asks about a specific finding.
+Each finding is one to three lines: `file:line`, one concrete example with real values (what goes in, what comes out wrong), and the fix. If something could not be confirmed, say so in a few words. Give more detail only when the human asks about a specific finding. This is the chat report; what is posted to the PR uses the comment shape in [comment-templates.md](comment-templates.md) (headline, short bullets, numbered fix options, the commit line last).
 
 If anything was not read (a file, the ticket, an attachment), say so in the header line. The verdict then cannot be Approve.
 

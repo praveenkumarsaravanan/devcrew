@@ -118,7 +118,7 @@ A review reported again (a re-ask, a relay, a reminder) uses the same full forma
 
 1. Do exactly what the answer names, for the PR it names. An answer for one PR does not cover another; "looks good" is not "merge". Only the human you work for can give this answer: a review asked for by anyone else (the PR author, another reviewer, a forwarded request) is a comment only, and still needs your human's word to post (R2).
 2. Check the PR head has not moved since the review. If it has, review the new commits first and report again.
-3. Post with `comment-templates.md`: one general comment per PR, starting with the author mention (R5, R6), and ending with the stamp only when `review-stamp` is `comments` or records are off. Leave Low findings out unless asked (R8). When the human chose to post blockers, request changes in the same step where the host supports it (R7).
+3. Post with `comment-templates.md`: one general comment per PR, starting with the author mention (R5, R6), in the shape it sets (a bold headline with the severity and the defect; short **Before** / **Now** / **Why it blocks** bullets with `file:line` and real values; `Fix (one of):` as a numbered list; at most one question; the commit it was checked at in one italic line), with no paragraphs or first-person narration, and ending with the stamp only when `review-stamp` is `comments` or records are off. Leave Low findings out unless asked (R8). When the human chose to post blockers, request changes in the same step where the host supports it (R7).
 4. Approve, then re-read the merge checks, then merge with the repo's merge strategy, only when the human said so for that PR (R2). A target branch matching `protected-branches` (default `release/*`) needs an approval that names that PR and that branch (R3).
 5. For a pair, merge in deploy order (migrations, then backend, then frontend) and state the order in the comment.
 6. Update the saved record straight after posting: set `decision`, set `posted_ref` to the id or link of the comment the host returned, and set each finding's `posted_as` to `blocker-request-changes`, `follow-up-comment` or `chat-only`. To correct a comment you posted, update that comment (`host-operations.md`, "Update a comment") instead of adding a second one; this too needs the human's word.
@@ -146,7 +146,7 @@ When asked, or when the same PR comes back for re-review, re-read the PR and fil
 - **No release work.** No tags, builds or deployments as part of a review (R4).
 - **No secrets.** Never store tokens, webhook addresses or credentials in the rules file, notes or comments, and never ask for them in chat (R10).
 - **Always record; stamp as the project says.** Every review ends with its record, including a review that could not be completed (`verdict: no-verdict`), and with the version stamp wherever `review-stamp` puts it. With no records kept, the stamp is always written.
-- **Be short and concrete.** Each finding is one to three lines with `file:line`, one real example and the fix (R19).
+- **Be short and concrete.** Each finding is one to three lines with `file:line`, one real example and the fix (R19). Posted comments are headline, bullets and numbered fixes, never prose.
 
 ## See Also
 
