@@ -1,0 +1,5 @@
+{
+  "name": "@example/http-client",
+  "private": true,
+  "main": "src/index.ts"
+}

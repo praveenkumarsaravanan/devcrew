@@ -57,7 +57,7 @@ See also: [engineering-flow.md](./engineering-flow.md), [council-model.md](./cou
 |-------|------|---------|
 | Skill | `pr-review` | Reviews an existing PR on any git host against its ticket, target head and repo rules |
 | Agent | `pr-reviewer` | Owns the PR-level process; calls the review council for depth |
-| Eval | `prr-001` to `prr-010` | Ticket mismatch, untested change, truncated diff, approval gate, stamp and record, report again, the `review-stamp` setting, posted comment shape, severity by effect on the result (`pr-review-judge`) |
+| Eval | `prr-001` to `prr-011` | Ticket mismatch, untested change, truncated diff, approval gate, stamp and record, report again, the `review-stamp` setting, posted comment shape, severity by effect on the result, every reader of a changed output (`pr-review-judge`) |
 
 **User guide (PR review vs code review vs Phase 4):** [pr-review.md](./pr-review.md)
 
