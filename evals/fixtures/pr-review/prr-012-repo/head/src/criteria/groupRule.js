@@ -1,4 +1,4 @@
-import { toNumber } from './numbers.js';
+import { toNumber } from '../text/numberWords.js';
 
 // Reads the group rule from a criteria title, the line that introduces a list
 // of criteria, such as "At least two of the following criteria must be met:".

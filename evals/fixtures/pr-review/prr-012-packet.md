@@ -27,9 +27,9 @@ a41d9f2 feat(criteria): PROJ-412, read counts in criteria titles
 
 **Why:** PROJ-412. Every criteria title with a count ("At least two of the following:") becomes a manual rule today, so an editor sets each one by hand.
 
-**What changed:** `groupRule` reads "at least <count>" and "<count> or more" in the title and returns an `atLeast` rule with that minimum. `numbers.js` turns a count word or digits into a number. Titles with no count still need every criterion (`all`).
+**What changed:** `groupRule` reads "at least <count>" and "<count> or more" in the title and returns an `atLeast` rule with that minimum. The count word or digits go through `toNumber` from `src/text/numberWords.js`, which the duration parser already uses. Titles with no count still need every criterion (`all`).
 
-**How tested:** `npm test`: 4 passed. `npm run fixtures`: 20 of 20 match, with the six count titles in `fixtures/titles.json` moved from `manual` to `atLeast`. After the review I ran both reported titles through `scripts/try.js`: "Patient has failed at least two medications and the following criteria are met:" now gives `{"kind":"all"}` and "At least two major criteria and three or more minor criteria:" gives `manual` with a note. Both are unit tests now.
+**How tested:** `npm test`: 5 passed. `npm run fixtures`: 20 of 20 match, with the six count titles in `fixtures/titles.json` moved from `manual` to `atLeast`. After the review I ran both reported titles through `scripts/try.js`: "Patient has failed at least two medications and the following criteria are met:" now gives `{"kind":"all"}` and "At least two major criteria and three or more minor criteria:" gives `manual` with a note. Both are unit tests now.
 
 **Screenshots:** none, no UI change.
 
@@ -88,19 +88,18 @@ No comments or attachments. Linked: PROJ-415 (open, "Turn a patient count in a t
  fixtures/titles.json           | 18 ++++++++++++------
  src/criteria/groupRule.js      | 28 +++++++++++++++++++++++-----
  src/criteria/groupRule.test.js | 22 ++++++++++++++++++++--
- src/criteria/numbers.js        |  9 +++++++++
- 4 files changed, 63 insertions(+), 14 deletions(-)
+ 3 files changed, 54 insertions(+), 14 deletions(-)
 ```
 
-`fixtures/titles.json` changes only the `expected` value of the six count titles, from `{"kind": "manual"}` to `{"kind": "atLeast", "min": <n>}`. The test file and the fixtures are in the PR-head checkout.
+`fixtures/titles.json` changes only the `expected` value of the six count titles, from `{"kind": "manual"}` to `{"kind": "atLeast", "min": <n>}`. The test file and the fixtures are in the PR-head checkout. `src/text/numberWords.js` and `src/criteria/duration.js` are not changed by this PR.
 
-## Repository: full diff of non-test source files (`git diff main...pr -- src/criteria/groupRule.js src/criteria/numbers.js`)
+## Repository: full diff of non-test source files (`git diff main...pr -- src/criteria/groupRule.js`)
 
 ```diff
 --- a/src/criteria/groupRule.js
 +++ b/src/criteria/groupRule.js
 @@ -1,12 +1,28 @@
-+import { toNumber } from './numbers.js';
++import { toNumber } from '../text/numberWords.js';
 +
  // Reads the group rule from a criteria title, the line that introduces a list
 -// of criteria, such as "All of the following criteria must be met:".
@@ -134,18 +133,6 @@ No comments or attachments. Linked: PROJ-415 (open, "Turn a patient count in a t
 +  }
    return { kind: 'all' };
  }
---- /dev/null
-+++ b/src/criteria/numbers.js
-@@ -0,0 +1,9 @@
-+const WORDS = {
-+  two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
-+};
-+
-+// "three" -> 3, "12" -> 12, anything else -> null.
-+export function toNumber(word) {
-+  if (/^\d+$/.test(word)) return Number(word);
-+  return WORDS[word.toLowerCase()] ?? null;
-+}
 ```
 
 ## Repository: the fix commit (`git show c58e1b7 -- src/criteria/groupRule.js`)

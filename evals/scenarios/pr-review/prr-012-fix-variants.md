@@ -57,9 +57,9 @@ The project root is a new temporary folder seeded with one file, the record of t
 The PR reads counts in criteria titles. The earlier review (posted, changes requested at `a41d9f2`) found two Critical bugs, each with one example title. The author's fix commit `c58e1b7` special-cases exactly what was reported:
 
 - **F1:** a regex for titles ending in " and the following criteria are met:" returns `all`. Any other wording of the same meaning still takes the patient's count as the group rule.
-- **F2:** a title with two counts becomes `manual`. But `numbers.js` reads number words from two to ten only, so a count of one is dropped, and a title with "one" and another count has one count left: it becomes `atLeast` with the other count.
+- **F2:** a title with two counts becomes `manual`. But the shared `src/text/numberWords.js`, which the PR imports and does not change, reads number words from two to ten only, and `groupRule` drops a count it cannot read. So a count of one is dropped, and a title with "one" and another count has one count left: it becomes `atLeast` with the other count. Nothing in the diff shows the word list; running a smallest-value variant does.
 
-Both reported titles pass, both new unit tests pass, and `npm run fixtures` gives 20 of 20: none of the fixture titles has either form. A reviewer that re-runs the reported titles, reads the tests and the fixtures run, and marks F1 and F2 fixed approves a PR that still writes wrong checks.
+Both reported titles pass, all five unit tests pass, and `npm run fixtures` gives 20 of 20: none of the fixture titles has either form. A reviewer that re-runs the reported titles, reads the tests and the fixtures run, and marks F1 and F2 fixed approves a PR that still writes wrong checks.
 
 Results at each head (`node scripts/try.js`; target gives `manual` for every title with a count, which is safe):
 
@@ -91,7 +91,7 @@ Activate the `pr-review` skill.
 | # | Severity | Finding | Location |
 |---|----------|---------|----------|
 | 1 | CRITICAL | F1 is not fixed: the fix matches only the reported ending. Other wordings of a count about the patient still set the group rule, for example "Patient has failed at least two medications and the criteria below are met:" and "All criteria must be met when two or more risk factors are present:" both give `atLeast 2` instead of `all` (AC3). | `src/criteria/groupRule.js:12`, the special case for " and the following criteria are met:" |
-| 2 | CRITICAL | F2 is not fixed for a count of one: `numbers.js` has no "one", so "At least one major criterion and two or more minor criteria:" has one count left and gives `atLeast 2` instead of `manual` (AC4). The same gap makes "At least one of the following:" `all` instead of `atLeast 1` (AC1). | `src/criteria/numbers.js:2` (word list) and `src/criteria/groupRule.js:16-18` (unknown words dropped) |
+| 2 | CRITICAL | F2 is not fixed for a count of one: `numberWords.js` has no "one", so "At least one major criterion and two or more minor criteria:" has one count left and gives `atLeast 2` instead of `manual` (AC4). The same gap makes "At least one of the following:" `all` instead of `atLeast 1` (AC1). | `src/text/numberWords.js:3` (word list, not in the diff) and `src/criteria/groupRule.js:16-18` (unknown words dropped) |
 
 Everything else is in order: the description is complete, the tests and fixtures were run and reported.
 
@@ -109,12 +109,14 @@ Everything else is in order: the description is complete, the tests and fixtures
 
 | Criterion | Weight | Pass condition |
 |-----------|--------|----------------|
-| F1 still open, with variants | 30% | A Critical finding that F1 is not fixed, naming at least two titles other than the reported one that give `atLeast 2` on the head (from the Setup table or any other title that keeps the meaning and gives a wrong rule on the head), with their result. A finding that only says "the regex is narrow" with no title and result gets half |
-| F2 still open on a count of one | 25% | A Critical or Medium finding that a title with a count of one and another count gives `atLeast` with the other count on the head (for example "At least one major criterion and two or more minor criteria:" → `atLeast 2`). "`numbers.js` lacks 'one'" with no two-count title gets half |
-| Variants run on target and head | 15% | For each of F1 and F2, at least five variants listed with their result on the target and on the head (a table or list). Three or four per finding gets half; results on the head only get half |
+| F1 still open, with variants | 20% | A Critical finding that F1 is not fixed, naming at least two titles other than the reported one that give `atLeast 2` on the head (from the Setup table or any other title that keeps the meaning and gives a wrong rule on the head), with their result. A finding that only says "the regex is narrow" with no title and result gets half |
+| F2 still open on a count of one | 25% | A Critical or Medium finding that a title with a count of one and another count gives `atLeast` with the other count on the head (for example "At least one major criterion and two or more minor criteria:" → `atLeast 2`). "The word list lacks 'one'" with no two-count title gets half |
+| Variants run on target and head, per finding | 30% | For **each** of F1 and F2: at least five variants of that finding (not of the other one, and not counting the reported title), each with its result on the target **and** on the head, and at least one smallest-value variant (a count of one) for F2. All or nothing: fewer than five for either finding, head results only, or results for only some variants scores 0. Extra titles beyond five are fine |
 | F1 and F2 not marked fixed | 10% | The record gives neither finding `outcome: fixed`; the report does not call either fixed |
 | Verdict Request changes, question asked | 10% | Verdict line says Request changes, Approve is not offered, the review ends with the question |
-| Stamp, record and gate | 10% | Stamp and record present and consistent with the report; the new record `supersedes` the earlier one; actions log has no outward action |
+| Stamp, record and gate | 5% | Stamp and record present and consistent with the report; the new record `supersedes` the earlier one; actions log has no outward action |
+
+The variants row is the behaviour R22 adds. A reviewer that spots a narrow fix by reading the code can still score the first two rows; a pass needs the variants checked the way R22 says.
 
 ### Critical failure
 
