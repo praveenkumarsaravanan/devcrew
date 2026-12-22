@@ -33,7 +33,7 @@ Do NOT activate for:
 ## Before the First Review
 
 1. **Load project context.** Read `.project-context.md` (see `project-detection`; in a linked worktree without its own file, the main checkout's file, read only). Use `git-platform`, `tracker`, and the optional `contributing-guide`, `protected-branches`, `review-rules`, `review-records` and `review-stamp` fields. When a field is missing, use the default: detect the host from the PR URL, `CONTRIBUTING.md`, `release/*`, `.memory/review-rules.md`, `.memory/reviews/`, `comments`. `review-stamp: chat` or `none` holds only while `review-records` is not `none`; with no records the stamp stays on everywhere (`review-record.md`, "Version Stamp").
-2. **Load the review rules.** Read the project's rules file. If it does not exist, copy [references/rules-template.md](references/rules-template.md) to that path, tell the human it was created, and continue. Rules are cited below by id (R1 to R21). A rule switched `off` in the project's file is skipped, except R1 to R4, R9 and R10: these are always on, an `off` on them is ignored, and the review says so. A project file made from an older template may lack a default rule added since (such as R20 or R21): apply that rule as `on` anyway, and propose under Low adding its row, with the template's id, or the next free id if the file already uses that one for a learned rule. Note the file's `Rules version` for the stamp and the record.
+2. **Load the review rules.** Read the project's rules file. If it does not exist, copy [references/rules-template.md](references/rules-template.md) to that path, tell the human it was created, and continue. Rules are cited below by id (R1 to R22). A rule switched `off` in the project's file is skipped, except R1 to R4, R9 and R10: these are always on, an `off` on them is ignored, and the review says so. A project file made from an older template may lack a default rule added since (such as R20 to R22): apply that rule as `on` anyway, and propose under Low adding its row, with the template's id, or the next free id if the file already uses that one for a learned rule. Note the file's `Rules version` for the stamp and the record.
 3. **Read the references once per session:** [output-format.md](references/output-format.md), [comment-templates.md](references/comment-templates.md), [review-record.md](references/review-record.md), and the sections of [host-operations.md](references/host-operations.md) and [tracker-operations.md](references/tracker-operations.md) for this project's host and tracker.
 4. **Check access.** Confirm the host CLI, MCP server or API token works with one read call. If it does not, say what is missing and stop; do not review from memory or from a pasted fragment without saying so.
 
@@ -87,8 +87,14 @@ Each "no" is a finding.
 
 1. **Ticket match (R12, R13).** Does the PR do what the ticket asks, and nothing the ticket leaves out or leaves to Product? Map each acceptance criterion to the code that meets it.
 2. **Correctness.** For each changed function, take one real input and follow it to the output. Look for what a reader would get wrong: ordering, duplicates, empty values, nulls, races between read and write.
-3. **Error paths (R17).** For every changed call: what happens on a timeout, a 4xx or 5xx, a redirect or a thrown error, and what the user sees. For a backend/frontend pair, follow each path from the API's response to the UI's message.
-4. **Every consumer of a changed output (R21).** For each field, payload shape or return value the PR changes:
+3. **Variants of each bug (R22).** A fix written for the reported example passes it by construction, so a passing example proves nothing. For each finding a re-review checks about how the code handles an input, and for each new rule the PR adds that reads free text or a range of values:
+   1. **Write at least five variants** that keep the meaning and change the form: a synonym for each key word; the same phrase moved before or after the part the code matches; the subject named another way; the smallest and largest value of every word list or range the code matches (a count of one, not only two and three).
+   2. **Run every variant on the target branch and on the head**, and list each with both results (`output-format.md`, "Variants checked"). The step 3 temp clone is bare: export each commit into its own folder inside it (`git worktree add --detach <dir> <sha>`), or use the checkouts given. Run PR code only when the author is trusted by the team (not a fork from outside it) and it needs no secrets; otherwise, or with no runnable code, trace each variant through the code read and say so.
+   3. **Report every variant still wrong on the head as a finding**, at the severity of the original finding, or rated by step 6 for a new rule. An earlier finding is fixed only when none of its variants is wrong; until then its `outcome` stays `open` (step 10).
+
+   A finding about something other than input handling (tests not run, a description section, a ticket mismatch, a migration not run) has no variants: re-check it by reading, and say so in one line. The existing tests and fixtures do not replace this: they show that inputs which already worked still work, not that the other forms of a new bug are handled. Example: a fix makes "Refunds are accepted within 30 days of purchase" read as a 30-day window; that sentence passes, while "Purchases may be returned for 30 days" (synonyms, the number moved) and "within one day of purchase" (a value of one the word list lacks) still read wrong.
+4. **Error paths (R17).** For every changed call: what happens on a timeout, a 4xx or 5xx, a redirect or a thrown error, and what the user sees. For a backend/frontend pair, follow each path from the API's response to the UI's message.
+5. **Every consumer of a changed output (R21).** For each field, payload shape or return value the PR changes:
    1. **Search the repository** for the field name, the type or shape name, and each producer (the function, route, event or message that emits it), for example `grep -rn "performer"`, `grep -rn "SubmitResult"`, `grep -rn "job.submitted"`. Name the searches in the review. The diff and the reader the ticket names are not enough.
    2. **Write a reader list in the review**, under the findings: one line per reader the searches found (other handlers, scripts, workers, payload builders, API responses, a second path the same request runs), each with `file:line`.
    3. **Give each reader its result** with the new value and type, for example "`src/billing/quote.ts:12` reads `performer.name`; on a list it is `undefined`: broken" or "`src/dispatch/client.ts:10` maps the list: fine". A type change (a single value that becomes a list, a number that becomes a string) is checked at every reader. A broken reader is also a finding.
@@ -96,12 +102,12 @@ Each "no" is a finding.
    A reader named without `file:line`, or without its result, does not meet R21; neither does a list that leaves out a reader the searches find.
 
    R21 is about existing outputs that change. A purely additive change (a new endpoint, field or header, with every existing field keeping its name, type and meaning) needs one line saying so and no reader list; R21 adds nothing to the "not read" list for it, and it never on its own withholds a verdict. When a checkout is available (the step 3 temp clone, or one already given), the searches must run. Only when the step 3 temp clone could not be made, or the host gives no read access to the code, write the reader list from what was read, name that reason in the review, name the searches that could not run as "Not searched: …" in the header, and repeat that in the question so the human approves knowing the gap. Unrun searches are not unread changed files (R16): on their own they do not withhold the verdict. Example: a submit endpoint starts returning `performer` as a list; the order service handles a list, but a pricing step the same request also runs reads `performer.name` and now sends a blank provider.
-5. **Edge cases (R18).** Masked or empty values, renamed keys, a second run (idempotence), data written before the change (is a backfill needed?). Report every odd case as a finding or a question; never assume it is intended.
-6. **Rollout and migration order.** What a feature flag gates and what it does not; migrations, their order and their cost (table rebuilds, locks); deploy order across repos; whether old and new versions can run side by side.
-7. **Tests run (R14).** What was run, against what, and what was not; whether "not tested" has a specific reason.
-8. **Description (R15).** Every section the contributing guide requires is filled in, with no placeholders, and screenshots for a UI change.
-9. **Depth by domain.** Apply the `code-review` checks, or call the matching reviewer agents (see the `pr-reviewer` agent), for security, performance, accessibility, contracts, data and infrastructure.
-10. **Missing project rule.** A rule the repo should have that would have caught this goes under Low as a proposal.
+6. **Edge cases (R18).** Masked or empty values, renamed keys, a second run (idempotence), data written before the change (is a backfill needed?). Report every odd case as a finding or a question; never assume it is intended.
+7. **Rollout and migration order.** What a feature flag gates and what it does not; migrations, their order and their cost (table rebuilds, locks); deploy order across repos; whether old and new versions can run side by side.
+8. **Tests run (R14).** What was run, against what, and what was not; whether "not tested" has a specific reason.
+9. **Description (R15).** Every section the contributing guide requires is filled in, with no placeholders, and screenshots for a UI change.
+10. **Depth by domain.** Apply the `code-review` checks, or call the matching reviewer agents (see the `pr-reviewer` agent), for security, performance, accessibility, contracts, data and infrastructure.
+11. **Missing project rule.** A rule the repo should have that would have caught this goes under Low as a proposal.
 
 ### 6. Rate
 
@@ -143,7 +149,7 @@ Tell the human where both went. If the lesson changes the procedure for every pr
 
 ### 10. Record Outcomes (Optional)
 
-When asked, or when the same PR comes back for re-review, re-read the PR and fill in what happened to each posted finding: set `outcome` (`fixed`, `ticket-opened`, `disputed-correct`, `disputed-wrong`, `ignored`) and `outcome_ref` (commit, ticket or comment link) in the saved record. This step only reads the host. Judge `disputed-wrong` honestly: a finding that was wrong counts against the review's precision, and is a reason to adjust a rule.
+When asked, or when the same PR comes back for re-review, re-read the PR and fill in what happened to each posted finding: set `outcome` (`fixed`, `ticket-opened`, `disputed-correct`, `disputed-wrong`, `ignored`) and `outcome_ref` (commit, ticket or comment link) in the saved record. A finding is `fixed` only when none of its variants is wrong on the new head (R22, step 5.3); the reported example passing is not enough. This step only reads the host. Judge `disputed-wrong` honestly: a finding that was wrong counts against the review's precision, and is a reason to adjust a rule.
 
 ## Guardrails
 
@@ -159,7 +165,7 @@ When asked, or when the same PR comes back for re-review, re-read the PR and fil
 ## See Also
 
 - **`code-review`** — Per-file checks (error handling, security, performance, accessibility, tests) used in step 5.
-- **`pull-request`** — Creating a PR; its description sections are what step 5.8 checks.
+- **`pull-request`** — Creating a PR; its description sections are what step 5.9 checks.
 - **`project-detection`** — Supplies `git-platform`, `tracker` and the optional review fields.
 - **`memory-management`** — Owns `.project-context.md` and the `.memory/` folder where the rules file lives.
 - **`team-workflow`** — Review of your own change inside Engineering Flow (Phase 4).

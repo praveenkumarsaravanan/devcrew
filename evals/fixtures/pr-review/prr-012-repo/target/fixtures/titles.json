@@ -1,0 +1,122 @@
+[
+  {
+    "title": "All of the following criteria must be met:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "The patient must meet the following:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "Patient meets all of the following:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "Initial approval requires all of the following:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "Continuation of therapy requires:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "The following criteria must be documented:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "Coverage applies when all of these are true:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "Requirements for renewal:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "For members 18 years of age or older, all of the following:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "Documentation must show the following:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "All of the following must be present in the chart:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "The prescriber attests to the following:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "Each of the following is required:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "Approval for 12 months requires the following:",
+    "expected": {
+      "kind": "all"
+    }
+  },
+  {
+    "title": "At least two of the following:",
+    "expected": {
+      "kind": "manual"
+    }
+  },
+  {
+    "title": "At least three of the following criteria must be met:",
+    "expected": {
+      "kind": "manual"
+    }
+  },
+  {
+    "title": "Two or more of the following:",
+    "expected": {
+      "kind": "manual"
+    }
+  },
+  {
+    "title": "Three or more of the following criteria:",
+    "expected": {
+      "kind": "manual"
+    }
+  },
+  {
+    "title": "At least 4 of the following:",
+    "expected": {
+      "kind": "manual"
+    }
+  },
+  {
+    "title": "5 or more of the following must be documented:",
+    "expected": {
+      "kind": "manual"
+    }
+  }
+]

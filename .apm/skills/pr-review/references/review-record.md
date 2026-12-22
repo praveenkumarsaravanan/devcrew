@@ -126,7 +126,7 @@ One entry per issue that someone else found after this review, on code or requir
   "summary": "Dead-letter insert is outside the transaction, so a crash loses the event",
   "found_by": "human-reviewer",
   "ref": "<link to the comment, ticket or incident>",
-  "rule_added": "R22"
+  "rule_added": "R23"
 }
 ```
 
