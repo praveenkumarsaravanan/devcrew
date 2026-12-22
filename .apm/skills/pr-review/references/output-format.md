@@ -22,7 +22,7 @@ After the three parts, always in this order:
 
 Each finding is one to three lines: `file:line`, one concrete example with real values (what goes in, what comes out wrong), and the fix. If something could not be confirmed, say so in a few words. Give more detail only when the human asks about a specific finding. This is the chat report; what is posted to the PR uses the comment shape in [comment-templates.md](comment-templates.md) (headline, short bullets, numbered fix options, the commit line last).
 
-If anything was not read (a file, the ticket, an attachment), say so in the header line. The verdict then cannot be Approve. Reader searches that could not run (R21, no checkout) go in the header as "Not searched", not as unread; they do not by themselves rule out Approve.
+If anything was not read (a file, the ticket, an attachment), say so in the header line. The verdict then cannot be Approve. Reader searches that could not run (R21) go in the header as "Not searched", with the reason (the step 3 temp clone could not be made, or the host gives no read access), not as unread; they do not by themselves rule out Approve. With a checkout available the searches must run, and this exception does not apply.
 
 ## Reporting a Review Again
 
