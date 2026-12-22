@@ -40,6 +40,8 @@ The goal of every review: a design that holds up and that scales as more tenants
 | Check | Ask |
 |---|---|
 | **Scale with more tenants** | What is hard-coded to this one tenant, pair, direction or size (ids in settings, thresholds tuned to one data set, one-off manual checks)? What does tenant number two, five and twenty cost: configuration, or code and a new rollout? |
+| **Load** | What breaks first at 10x the current volume (requests, rows, files, tenants)? Where is the bottleneck, and is anything sized to today's numbers? |
+| **Cost** | What does it cost to run at current and projected scale, and which part grows fastest with tenants or volume? |
 | **Contract between parts** | Do two independently deployed sides share an internal storage shape? Is the format versioned, and what happens on version skew? |
 | **Silent failure** | Where can data stop flowing or drift with nobody told (allowlists that drop new fields, alerts that depend on the failing job)? |
 | **Consistency** | Several stores written without a transaction; the point in time of a read that takes minutes; windows where a reader sees a half-applied state. |

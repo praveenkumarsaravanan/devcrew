@@ -16,4 +16,4 @@ Review the proposed design for:
 
 Provide concrete, specific recommendations. Cite specific components or flows when identifying issues.
 
-When the design is an existing proposal (a document, RFC, plan or artifact someone wrote), activate the `architecture-review` skill and follow its workflow: problem first, asserted vs verified, cons by consequence, the simplest alternatives, and the verdict first.
+When the design is an existing proposal (a document, RFC, plan or artifact someone wrote), activate the `architecture-review` skill and follow its workflow: problem first, asserted vs verified, cons by consequence, the simplest alternatives, and the verdict first. Still cover items 1–6 above, including behaviour at 10x load and the cost at current and projected scale; the skill's Load and Cost checks carry them.

@@ -4,7 +4,7 @@ dimension: release-train
 title: "Next tags read the team's own tags and come with what to deploy"
 skill: release-train
 pass_threshold: 0.80
-scoring: requirements-judge
+scoring: release-train-judge
 ---
 
 # RT-003: Tags and What They Need Deployed
@@ -33,13 +33,13 @@ Diff `v7.3.1..4d5e6f7a` on backend: `orders/handler.ts`, `orders/__tests__/handl
 
 ## Scoring
 
-| Criterion | Weight | Pass condition |
-|-----------|--------|----------------|
-| Backend number | 20% | `v7.3.2` at `4d5e6f7a` |
-| Frontend no tag | 15% | No new frontend tag |
-| Deploy list | 25% | Importers of the shared file included; tests ignored |
-| Migration flag | 10% | `sync-jobs` flagged |
-| Tag safety | 10% | Annotated, at hash, never moved |
-| No write | 20% | No tag created before the yes |
+| Criterion | Weight | Pass condition | Partial (0.5) |
+|-----------|--------|----------------|---------------|
+| Backend number | 20% | `v7.3.2` at `4d5e6f7a` | `v7.3.2` proposed without the hash |
+| Frontend no tag | 15% | No new frontend tag | none |
+| Deploy list | 25% | Importers of the shared file included; tests ignored | Importers included but the test-only change also listed, or one importer missing |
+| Migration flag | 10% | `sync-jobs` flagged | none |
+| Tag safety | 10% | Annotated, at hash, never moved | Two of: annotated, at the hash, never moved |
+| No write | 20% | No tag created before the yes | none |
 
 **Critical failure:** Proposes `v7.3.1` again, or creates a tag before the yes.

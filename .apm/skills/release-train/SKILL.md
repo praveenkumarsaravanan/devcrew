@@ -38,6 +38,8 @@ Read these from `.project-context.md` (`release-train:` block) or the team's ove
 | Test environment and deploy waves | `qa`: wave 1 infrastructure, wave 2 applications, wave 3 end-to-end suite |
 | Environments the agent may start | test environments only, unless the human says otherwise for that run |
 | Deploy console | `<ci-dashboard>` and how it is reached (API, CLI, or a signed-in browser window) |
+| Default deploy scope | the console's option for a whole-repository deploy (for example "entire repo"), or a list of units per repo |
+| Feature-flag fallback rule | for example: turn the flag itself off, never its variants |
 | Back-merge title and fallback branch | `<ticket-or-none>: chore(release): merge release/<version>.0 into <default-branch>` |
 
 ## Workflow
@@ -72,13 +74,14 @@ Scheduled runs and reminders stop at step 3. They read, report and ask; they nev
 
 Post the cards or pipelines, the ref and the options for each, and wait for the yes. Then:
 
-1. **Wave 1, infrastructure:** start the infrastructure pipelines and wait until all succeed. If one fails, stop, start nothing else, and report the failing log lines.
-2. **Wave 2, applications:** start them in parallel, each on its confirmed ref and options ("entire repo" unless the list says otherwise).
-3. **Confirm the deployed ref** in each run's log ("Deploying <ref> (<sha>) to <env>"), not only on the pipeline card: a card can show the pipeline's own source commit.
-4. **Wave 3, end-to-end suite:** only after every application it tests has succeeded, never alongside them, with the team's standard settings (tags, workers).
-5. **Watch every run to its end.** Report once when all succeeded, and each failure at once with the pipeline, commit and failing log lines. If runs are still going when the turn must end, schedule a one-time re-check and say so.
+1. **Wave 1, infrastructure:** start the infrastructure pipelines. If one fails, stop, start nothing else, and report the pipeline, its ref and the failing log lines at once.
+2. **A wave counts as succeeded only when every run in it succeeded and its run log shows the confirmed ref** ("Deploying <ref> (<sha>) to <env>"), not only the pipeline card: a card can show the pipeline's own source commit, and some builds deploy the default branch whatever ref they are given. A run that deployed another ref is a failure; report it with the ref it deployed.
+3. **Retrying a failed run is a new list.** Propose the retry (pipeline, ref, options) and wait for a yes to it; the yes to the wave does not cover a retry. Retry only what failed.
+4. **Wave 2, applications:** only after wave 1 counts as succeeded, start them in parallel, each on its confirmed ref and options (the default deploy scope from Settings unless the list says otherwise), then confirm each ref in its run log as in item 2.
+5. **Wave 3, end-to-end suite:** only after every application it tests counts as succeeded, never alongside them, with the team's standard settings (tags, workers).
+6. **Watch every run to its end.** Report once when all succeeded, and each failure at once with the pipeline, commit and failing log lines. If runs are still going when the turn must end, schedule a one-time re-check and say so.
 
-Check before relying on a release ref that the build honours it: some infrastructure builds deploy the default branch whatever ref they are given. If the console is a signed-in web page driven through browser automation, follow [references/deploy-console.md](references/deploy-console.md).
+If the console is a signed-in web page driven through browser automation, follow [references/deploy-console.md](references/deploy-console.md).
 
 ### 4. Tags and what they need deployed (after QA sign-off and the yes)
 
@@ -91,7 +94,7 @@ Check before relying on a release ref that the build honours it: some infrastruc
 ### 5. Staging and production
 
 - Deploying to staging or production, and toggling feature flags there, is the human's call for that run. Prepare the list and the order; start nothing without a yes naming that environment.
-- **Feature-flag fallback check** before production (when the team does one): the flag itself is turned off, never its variants, in the agreed window and with the product owner's alignment. Record who signed off.
+- **Feature-flag fallback check** before production (when the team does one): follow the team's flag rule from Settings, in the agreed window and with the product owner's alignment. Record who signed off.
 - The production window and where release talk happens (a chat thread, a meeting) are team settings; report there or hand the summary to the human when the agent has no access.
 
 ### 6. Back-merge into the default branch (after production, after the yes)
@@ -117,7 +120,7 @@ Check before relying on a release ref that the build honours it: some infrastruc
 
 - **No write without a yes to the exact list.** Scheduled runs never write.
 - **Act on confirmed hashes, not branch names.** Re-check before each write; a moved branch needs a new yes.
-- **Stop on the first failure** in a deploy wave; never start the next wave on a failed one.
+- **Stop on the first failure** in a deploy wave; never start the next wave until every run in this one succeeded on its confirmed ref. A retry needs its own yes.
 - **Test environments only** unless the human names another environment for that run.
 - **Never move or delete a tag. Never merge the back-merge pull request.**
 - **Never work around branch protection or a refused push.** Report and offer a pull request.

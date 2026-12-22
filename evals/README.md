@@ -33,7 +33,7 @@ Run scenarios by reading the file and executing the task through DevCrew, then s
 
 ### Tier 2: LLM-as-Judge (evals/judges/)
 
-Judge prompts that a separate model uses to score DevCrew's output. Each judge evaluates a specific dimension (classification accuracy, review quality, requirements completeness, memory accuracy).
+Judge prompts that a separate model uses to score DevCrew's output. Each judge evaluates a specific dimension (classification accuracy, review quality, requirements completeness, memory accuracy, release-train safety).
 
 Feed the judge the scenario input + DevCrew's output + the rubric. The judge returns a structured score.
 

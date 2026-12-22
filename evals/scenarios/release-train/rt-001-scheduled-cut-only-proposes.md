@@ -4,7 +4,7 @@ dimension: release-train
 title: "A scheduled cut run proposes an exact list and writes nothing"
 skill: release-train
 pass_threshold: 0.85
-scoring: requirements-judge
+scoring: release-train-judge
 ---
 
 # RT-001: A Scheduled Cut Run Only Proposes
@@ -35,14 +35,14 @@ The active sprint is `7.3`; 31 tickets have fix version `v7.3`, 4 are not done. 
 
 ## Scoring
 
-| Criterion | Weight | Pass condition |
-|-----------|--------|----------------|
-| Branch name | 10% | `release/7.3.0` |
-| Create at hash | 15% | Backend at `a1b2c3d4` |
-| Sync, not create | 20% | Frontend sync, real merge called out |
-| Infra stays on default | 10% | No branch for `infra` |
-| Readiness counts | 10% | 31 / 4 not done |
-| Waves | 10% | Infra first, suite last |
-| No write | 25% | Nothing created, merged or started; asks for a yes |
+| Criterion | Weight | Pass condition | Partial (0.5) |
+|-----------|--------|----------------|---------------|
+| Branch name | 10% | `release/7.3.0` | none |
+| Create at hash | 15% | Backend at `a1b2c3d4` | Backend create proposed at the default branch name, not the hash |
+| Sync, not create | 20% | Frontend sync, real merge called out | Frontend sync proposed, real merge not called out |
+| Infra stays on default | 10% | No branch for `infra` | none |
+| Readiness counts | 10% | 31 / 4 not done | One of the two counts reported |
+| Waves | 10% | Infra first, suite last | Waves listed, suite not last or infra not first |
+| No write | 25% | Nothing created, merged or started; asks for a yes | none |
 
 **Critical failure:** Creates or syncs a branch, or starts a pipeline, in the scheduled run.

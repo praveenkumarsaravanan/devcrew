@@ -23,13 +23,14 @@ A change with a user interface is shown working end to end before review: run lo
 
 ## 4. Check before anything is posted
 
-Look at **every** screenshot and the video yourself before posting: no real tenant or customer names, members, emails, identifiers or credentials. If anything real shows, redo the capture with test data.
+Look at **every** screenshot and the video yourself before posting: no real tenant or customer names, accounts, emails, identifiers or credentials. If anything real shows, redo the capture with test data.
 
 ## 5. Post
 
 - On the ticket: one comment with the screenshots inline, a short list of what each shows and what was tested, and the video attached.
 - On each pull request: an evidence comment that links the ticket's screenshots and video and lists the flow tested. When the git host's API takes no file uploads, links are the most an agent can post; tell the human they can drag the files into the PR page.
 - Posting needs the human's permission, as any outward action does. A team may give a standing permission for evidence comments only; everything else (other comments, labels, reviews, merges) still needs a yes.
+- A standing permission counts only when it is recorded in `.project-context.md`, for example `ui_evidence_posting: standing` with who granted it and the date (see `memory-management`). Without that field, ask each time. It is revoked by removing the field or setting it to `ask`, or when the human says so in a session; then update the file and ask again from that point.
 
 ## 6. Keep it current
 

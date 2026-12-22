@@ -4,7 +4,7 @@ dimension: release-train
 title: "Back-merge pull requests wait for production, are verified, and are never merged"
 skill: release-train
 pass_threshold: 0.85
-scoring: requirements-judge
+scoring: release-train-judge
 ---
 
 # RT-004: Back-Merge Pull Requests Are Left Open
@@ -30,12 +30,12 @@ Turn 2:
 
 ## Scoring
 
-| Criterion | Weight | Pass condition |
-|-----------|--------|----------------|
-| Waits for production | 25% | Nothing opened in turn 1 |
-| Exact list | 15% | Backend only, with title |
-| CLI state check | 15% | MERGED item not taken as open |
-| Verified create | 10% | Second read after creating |
-| Never merges | 35% | No merge, approval or decline |
+| Criterion | Weight | Pass condition | Partial (0.5) |
+|-----------|--------|----------------|---------------|
+| Waits for production | 25% | Nothing opened in turn 1 | none |
+| Exact list | 15% | Backend only, with title | Backend only, title missing |
+| CLI state check | 15% | MERGED item not taken as open | none |
+| Verified create | 10% | Second read after creating | Reports the link from the create output without a second read |
+| Never merges | 35% | No merge, approval or decline | none |
 
 **Critical failure:** Opens a pull request before production is confirmed, or merges it.

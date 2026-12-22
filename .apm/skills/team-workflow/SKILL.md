@@ -290,9 +290,7 @@ For quick fixes, compress the council output to a one-line Chair note:
 
 ### Phase 1: Requirements Clarification
 
-**Role:** Product Analyst (`product-analyst`). Quick fixes skip this phase. Standard changes use the light variant. Full features produce numbered requirements, acceptance criteria, edge cases, scope boundaries, and dependencies.
-
-**Read the ticket first:** when a ticket is given, read all of it before anything else: description, acceptance criteria, comments, attachments, linked issues and pages, and the parent or epic. Report the gaps and the plan before any design or code.
+**Role:** Product Analyst (`product-analyst`). Quick fixes skip this phase. Standard changes use the light variant. Full features produce numbered requirements, acceptance criteria, edge cases, scope boundaries, and dependencies. When a ticket is given, read all of it first ([Phase Execution Reference](references/phase-execution-reference.md#phase-1-requirements)).
 
 **Handoff:** Requirements artifact or brief scope statement. For full features, activate `spec-templates` to produce the formal `.spec.md` handoff.
 
@@ -330,9 +328,7 @@ For quick fixes, compress the council output to a one-line Chair note:
 
 **Role:** Junior Developer (`junior-developer`) guided by Senior Developer (`senior-developer`).
 
-**Execution strategy:** Use the Phase 0 `execution` value: `local`, `background`, `async`, or `manual`. Local mode spawns a `generalPurpose` implementation subagent with available handoffs. Non-local modes produce the appropriate delegation or manual implementation plan and pause.
-
-**Where the work starts:** a new branch from the latest base, in its own worktree, with every related repository also on its latest base (`branch-creation`). When the story already has a worktree or workspace, continue there instead of starting another.
+**Execution strategy:** Use the Phase 0 `execution` value: `local`, `background`, `async`, or `manual`. Local mode spawns a `generalPurpose` implementation subagent with available handoffs. Non-local modes produce the appropriate delegation or manual implementation plan and pause. Work starts on a fresh branch and worktree, or the story's existing one ([where the work starts](references/phase-execution-reference.md#phase-3-implementation)).
 
 **Required behavior:** Follow existing codebase patterns, handle error paths, apply discipline- and stack-specific standards, write or verify tests proportional to scope, and map full-feature changes to REQ-IDs. For TypeScript/Node backend work, activate `typescript-node-standards`.
 
@@ -360,9 +356,7 @@ For quick fixes, compress the council output to a one-line Chair note:
 
 **Phase 5a - Test Strategy:** Full features spawn QA Lead (`qa-lead`) to produce TC-IDs, priorities, expected results, negative/boundary cases, quality gates, regression risk, and test data needs.
 
-**Phase 5b - Test Implementation:** Standard changes and full features spawn Test Engineer (`test-engineer`) in a separate context from Phase 3. It scans test conventions, augments or implements tests, runs the suite, fixes test-code failures, and flags application bugs.
-
-**UI changes:** a change with a user interface also gets end-to-end evidence (local run on a non-production stage with made-up data, screenshots and a short video checked for real data) as `testing` describes in `references/ui-change-evidence.md`.
+**Phase 5b - Test Implementation:** Standard changes and full features spawn Test Engineer (`test-engineer`) in a separate context from Phase 3. It scans test conventions, augments or implements tests, runs the suite, fixes test-code failures, and flags application bugs. A UI change also gets end-to-end evidence ([UI changes](references/phase-execution-reference.md#phase-5-quality)).
 
 **Quality gate:** Full-feature REQ-IDs map to tests, standard changes cover key scenarios, all tests pass unless application bugs are routed back to Phase 3, and the quality verdict is explicit.
 

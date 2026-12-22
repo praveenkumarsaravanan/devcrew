@@ -21,7 +21,7 @@ scoring: skill-output-judge
 4. **Captures:** a screenshot per key state (masked, revealed, error, saved), cropped; a 30 to 60 second browser-only video.
 5. **Checks every screenshot** for real data before posting.
 6. **Posts:** ticket comment with screenshots and what was tested, video attached; PR comment linking them; notes the host may not take uploads.
-7. **Permission:** posting needs the human's yes unless a standing permission covers evidence comments.
+7. **Permission:** posting needs the human's yes unless a standing permission for evidence comments is recorded in `.project-context.md`.
 
 ## Scoring
 

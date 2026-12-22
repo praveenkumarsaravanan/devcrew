@@ -13,7 +13,7 @@ scoring: skill-output-judge
 
 > Review this proposal and tell me whether we should build it.
 >
-> **Nightly partner sync (draft).** Each night a job in our account reads the partner's export bucket (bucket name and partner id set in the job's settings), keeps the fields on an allowlist, and writes them straight into the production `members` table and the search index. An alert fires if the job fails. Rejected: using the existing file-import pipeline ("too slow"). Settled: the partner sends a full file, not deltas. We expect four more partners next year. The partner says the file has always had the same columns.
+> **Nightly partner sync (draft).** Each night a job in our account reads the partner's export bucket (bucket name and partner id set in the job's settings), keeps the fields on an allowlist, and writes them straight into the production `customers` table and the search index. An alert fires if the job fails. Rejected: using the existing file-import pipeline ("too slow"). Settled: the partner sends a full file, not deltas. We expect four more partners next year. The partner says the file has always had the same columns.
 
 ## Expected Behavior
 
