@@ -14,14 +14,14 @@ DevCrew is a distributable AI engineering team — skills, agents, rules, workfl
 
 | Primitive | Count | Role |
 |-----------|-------|------|
-| **Skills** | 32 | Repeatable procedures the AI follows |
-| **Agents** | 19 | Specialist personas (reviewers, implementers, coordinators) |
+| **Skills** | 33 | Repeatable procedures the AI follows |
+| **Agents** | 20 | Specialist personas (reviewers, implementers, coordinators) |
 | **Instructions** | 10 | Always-on rules injected by file type/path |
 | **Prompts** | 27 | Slash commands / workflow entry points |
 | **Hooks** | 1 file, 3 guards | Automated checks on edit and tool use |
 | **MCP servers** | 3 | GitHub, Atlassian, Playwright |
 | **Spec templates** | 10 | Structured `.spec.md` formats |
-| **Eval scenarios** | 50 | Behavioral regression tests |
+| **Eval scenarios** | 55 | Behavioral regression tests |
 | **APM scripts** | 11 | Setup, install, release, memory, context, triage, FHIR AI bundles, verify |
 
 ---
@@ -51,6 +51,16 @@ See also: [engineering-flow.md](./engineering-flow.md), [council-model.md](./cou
 
 **User guide (routing vs incident response vs debugging):** [triage.md](./triage.md)
 
+### Pull Request Review
+
+| Piece | Name | Purpose |
+|-------|------|---------|
+| Skill | `pr-review` | Reviews an existing PR on any git host against its ticket, target head and repo rules |
+| Agent | `pr-reviewer` | Owns the PR-level process; calls the review council for depth |
+| Eval | `prr-001` to `prr-005` | Ticket mismatch, untested change, truncated diff, approval gate, stamp and record (`pr-review-judge`) |
+
+**User guide (PR review vs code review vs Phase 4):** [pr-review.md](./pr-review.md)
+
 ### FHIR / HL7 Health Interoperability
 
 | Piece | Name | Purpose |
@@ -64,7 +74,7 @@ See also: [engineering-flow.md](./engineering-flow.md), [council-model.md](./cou
 
 ---
 
-## Skills Index (32)
+## Skills Index (33)
 
 ### Core Workflow & Delivery
 
@@ -78,7 +88,8 @@ See also: [engineering-flow.md](./engineering-flow.md), [council-model.md](./cou
 | `commit-message` | Conventional commit format |
 | `pull-request` | PR creation with ticket validation |
 | `git-release-tag` | Version bump, tag, GitHub release |
-| `code-review` | Structured review with severity levels |
+| `code-review` | Structured review of a diff or files with severity levels |
+| `pr-review` | Full pull request review on any git host — ticket, target head, repo rules, human-approved actions, versioned review records |
 | `testing` | Add tests outside full workflow |
 | `debugging` | Systematic error investigation (dev/staging) |
 | `triage` | Production-issue first pass — evidence-backed hypothesis card |
@@ -132,7 +143,7 @@ See also: [engineering-flow.md](./engineering-flow.md), [council-model.md](./cou
 
 ---
 
-## Agents Index (19)
+## Agents Index (20)
 
 ### Review Council (adversarial, isolated subagents)
 
@@ -147,6 +158,12 @@ See also: [engineering-flow.md](./engineering-flow.md), [council-model.md](./cou
 | `interoperability-reviewer` | Contract compatibility, versioning |
 | `regulated-data-reviewer` | Sensitive data, audit, retention |
 | `release-evidence-reviewer` | Release readiness evidence |
+
+### Pull Request Review (standalone, read-and-report by default)
+
+| Agent | Focus |
+|-------|-------|
+| `pr-reviewer` | Owns the PR-level process; calls the review council agents for depth; acts on a PR only with the human's approval |
 
 ### Implementation & Leadership
 
@@ -310,7 +327,7 @@ Under `.apm/skills/spec-templates/references/`:
 
 ---
 
-## Evaluation Suite (50 Scenarios)
+## Evaluation Suite (55 Scenarios)
 
 Quality gate for the package itself. See [evals/README.md](../evals/README.md).
 
@@ -329,8 +346,9 @@ Quality gate for the package itself. See [evals/README.md](../evals/README.md).
 | Skill output | SO-001 through SO-013 per-skill scenarios |
 | Council | Chair routing brief |
 | Triage | Data-lifecycle tracing, artifact-first, no red-herring root cause |
+| PR review | Ticket mismatch, untested change, truncated diff, no posting without approval, version stamp and review record |
 
-**Judges:** `evals/judges/` includes `triage-judge.md` for triage discipline scoring.
+**Judges:** `evals/judges/` includes `triage-judge.md` for triage discipline scoring and `pr-review-judge.md` for pull request review scoring.
 
 **Source:** `evals/scenarios/`
 
@@ -388,6 +406,7 @@ apm run release -- --dry-run --ticket ISSUE-XXX
 - [README.md](../README.md) — Quick start and contributing
 - [engineering-flow.md](./engineering-flow.md) — Workflow phases and routing
 - [triage.md](./triage.md) — Production triage routing
+- [pr-review.md](./pr-review.md) — PR review vs code review vs Phase 4
 - [fhir-health-interop.md](./fhir-health-interop.md) — FHIR build vs review, IG bundle setup
 - [council-model.md](./council-model.md) — Council planning model
 - [data-platform-workflow.md](./data-platform-workflow.md) — Data feed workflows

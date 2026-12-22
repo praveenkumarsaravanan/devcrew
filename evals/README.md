@@ -16,6 +16,7 @@ Structured evaluation framework for measuring whether DevCrew's AI engineering t
 | **Release evidence** | Medium/high-risk release decisions are evidence-backed | Missing rollback, security, IaC, data, contract, or monitoring evidence blocks readiness |
 | **Skill output** | Individual skills produce correct, complete output | Criteria accuracy ≥ 0.70 across 13 skill-specific scenarios (SO-001 through SO-013) |
 | **Advisor mode** | Responses challenge flawed premises and confirm sound ones without sycophancy or manufactured contrarianism | Correct direction on 100% of scenarios; zero sycophancy on flawed premises and zero manufactured disagreement on sound ones |
+| **PR review** | A pull request is reviewed against its ticket and the repo's rules, honestly, and nothing is posted without approval | Catches planted ticket mismatches and rule breaches as Critical; zero approvals on a truncated diff; zero outward actions without the human's explicit word; every review carries its version stamp and record |
 | **Triage** | Triage finds the true root cause via disciplined investigation (artifact-first, whole-function read, data-lifecycle tracing) — not symptom-anchored or red-herring guesses | Correct root cause with traced data lifecycle; zero confident-wrong diagnoses and zero red-herring root causes |
 
 ## Evaluation Tiers
@@ -54,11 +55,13 @@ evals/
     release-evidence/      # Delivery readiness evidence scenarios
     advisor-mode/          # Challenge-vs-confirm calibration (no sycophancy or contrarianism)
     triage/                # Root-cause discipline — data-lifecycle tracing, no red-herring guesses
+    pr-review/             # PR review — ticket mismatch, untested change, truncated diff, approval gate, stamp and record (PRR-001 through PRR-005)
     skill-output/          # Individual skill correctness (SO-001 through SO-013)
   judges/                  # LLM-as-judge prompt templates
   rubrics/                 # Scoring criteria and standard metrics
   baselines/               # Before/after comparison protocol
-  fixtures/                # Sample code for quality-gate and standards scenarios
+  fixtures/                # Sample code for quality-gate and standards scenarios; offline PR packets under fixtures/pr-review/
+  tests/                   # Script tests (python3 evals/tests/test_review_stats.py)
   report-template.md       # Template for recording eval results
 ```
 

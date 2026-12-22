@@ -12,15 +12,15 @@ Codex receives skills, agents, hooks, MCP, and compiled instructions (`AGENTS.md
 
 ### What's Included
 
-**32 skills**, **19 agents**, **27 prompts**, **10 instructions**, hooks, MCP servers, spec templates, and eval scenarios — compiled from `.apm/` for Cursor, Copilot, Claude, and Codex.
+**33 skills**, **20 agents**, **27 prompts**, **10 instructions**, hooks, MCP servers, spec templates, and eval scenarios — compiled from `.apm/` for Cursor, Copilot, Claude, and Codex.
 
 **Authoritative catalog:** [docs/devcrew-index.md](docs/devcrew-index.md)
 
-**Topic guides:** [Engineering Flow](docs/engineering-flow.md) · [Triage](docs/triage.md) · [FHIR / HL7](docs/fhir-health-interop.md) · [Data platform](docs/data-platform-workflow.md) · [Node + AWS](docs/typescript-node-aws-workflow.md)
+**Topic guides:** [Engineering Flow](docs/engineering-flow.md) · [Triage](docs/triage.md) · [PR review](docs/pr-review.md) · [FHIR / HL7](docs/fhir-health-interop.md) · [Data platform](docs/data-platform-workflow.md) · [Node + AWS](docs/typescript-node-aws-workflow.md)
 
 Do not duplicate the full primitive list in other files — see [documentation layering](docs/documentation-layering.md).
 
-Flagship entry points: `/engineering-flow` (build/fix/change), `/quickstart` (orientation), `code-review`, `triage`, `fhir-health-interop`.
+Flagship entry points: `/engineering-flow` (build/fix/change), `/quickstart` (orientation), `pr-review`, `code-review`, `triage`, `fhir-health-interop`.
 
 ### IDE Compatibility
 
@@ -150,6 +150,7 @@ To layer team standards on top, see the example team package in [`teams/example-
 - [DevCrew Index](docs/devcrew-index.md) — executive summary and full primitive catalog
 - [Engineering Flow](docs/engineering-flow.md) — workflow phases and routing
 - [Triage](docs/triage.md) — production hypothesis vs incident response vs debugging
+- [PR review](docs/pr-review.md) — `pr-review` vs `code-review` vs Engineering Flow Phase 4
 - [FHIR / HL7](docs/fhir-health-interop.md) — build vs review, IG bundle setup
 - [Council Model](docs/council-model.md) — planning-only council reviews
 - [Tracker setup](docs/tracker-setup.md) — GitHub Issues, Jira, Linear, Azure DevOps

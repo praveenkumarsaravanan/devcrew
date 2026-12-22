@@ -89,6 +89,7 @@ The scripts handle creation; the agent handles intelligence. Both paths produce 
 1. Check for `.project-context.md` at the project root.
 2. If found, parse the YAML-like frontmatter section for structured values:
    - `project-name`, `discipline`, `stack`, `tracker`, `tracker-project-key`, `execution`, `git-platform`, `migration-mode`
+   - Optional review fields used by `pr-review`: `contributing-guide`, `protected-branches`, `review-rules`, `review-records` (see `references/context-format.md` for defaults)
 3. Return the parsed values to the calling skill.
 4. If not found, return `null` — the calling skill should proceed with fresh detection.
 

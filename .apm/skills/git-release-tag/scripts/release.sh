@@ -250,9 +250,34 @@ fi
 
 ok "Updated apm.yml → $NEXT_VERSION"
 
+# ── Update skill version stamps ───────────────────────────────────────────────
+# Skills that stamp their output (e.g. pr-review) carry the package version as
+# `metadata.version` in their SKILL.md frontmatter. Keep it equal to apm.yml.
+
+STAMPED_FILES=()
+# Same pattern as validate.sh: a `  version:` line inside the frontmatter,
+# quoted or not. It is always written back quoted.
+STAMP_PATTERN='^  version:[[:space:]]*"?([^"[:space:]]+)"?[[:space:]]*$'
+for skill_file in .apm/skills/*/SKILL.md; do
+  [[ -f "$skill_file" ]] || continue
+  if sed -n '2,/^---$/p' "$skill_file" | grep -qE '^metadata:' \
+     && sed -n '2,/^---$/p' "$skill_file" | grep -qE "$STAMP_PATTERN"; then
+    if [[ "$(uname)" == "Darwin" ]]; then
+      sed -i '' -E "2,/^---\$/ s/${STAMP_PATTERN}/  version: \"${NEXT_VERSION}\"/" "$skill_file"
+    else
+      sed -i -E "2,/^---\$/ s/${STAMP_PATTERN}/  version: \"${NEXT_VERSION}\"/" "$skill_file"
+    fi
+    STAMPED_FILES+=("$skill_file")
+    ok "Updated version stamp in $skill_file → $NEXT_VERSION"
+  fi
+done
+
 # ── Commit ────────────────────────────────────────────────────────────────────
 
 git add "$APM_YML"
+if [[ ${#STAMPED_FILES[@]} -gt 0 ]]; then
+  git add "${STAMPED_FILES[@]}"
+fi
 if [[ -n "$TICKET" ]]; then
   git commit -m "chore(release): ${TICKET}, bump version to ${NEXT_VERSION}"
 else
