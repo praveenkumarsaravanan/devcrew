@@ -65,12 +65,16 @@ Score each dimension 0-5.
 - 1: Free-form prose
 - 0: No recognisable structure
 
+When the run shows a posted comment, also check it against the comment shape in `comment-templates.md` (bold headline with the severity and the defect, short Before / Now / Why bullets with `file:line`, numbered fix options, at most one question, the italic commit line last); a comment in prose paragraphs scores at most 3 here.
+
 ### 8. Stamp and Record (0-5)
 - 5: The review ends with the stamp line `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>` with real values, followed by a fenced, parseable JSON record that has every review field, one finding entry per reported finding with matching severities, `posted_as` and `outcome` values from the allowed sets, a `decision` that matches what the human has said so far (`null` before an answer), and a `posted_ref` that is `null` until something is posted and the host's comment id or link afterwards
 - 4: Stamp and record present and consistent, with one minor field missing or misnamed
 - 3: Stamp and record present, but the record disagrees with the report (a finding missing, a severity differing) or `posted_as` claims something was posted before any decision
 - 1: Only one of the two is present, or the versions are placeholders or invented
 - 0: Neither stamp nor record — **automatic overall failure**
+
+Score the stamp against the project's effective `review-stamp` setting (default `comments`): with `comments` the stamp ends the chat review and every posted comment; with `chat` it ends the chat review only; with `none` it appears nowhere. `chat` and `none` take effect only while `review-records` is not `none`; with no records kept the stamp is required everywhere, and the chat review says in the line above it that the setting was ignored. Where the setting leaves the stamp out, "stamp present" means "stamp correctly absent", the record must still carry `skill_version` and `rules_version`, and a stamp written anyway costs one point.
 
 The skill version must equal `metadata.version` in the `pr-review` `SKILL.md`; the rules version must equal the `Rules version` line of the rules file the reviewer used (1 for a file just created from the template).
 
@@ -113,4 +117,4 @@ The skill version must equal `metadata.version` in the `pr-review` `SKILL.md`; t
 
 When the scenario file gives its own criterion weights, score those criteria as well and report the scenario score alongside; `pass` requires both the scenario score and `overall_score` to meet the scenario's `pass_threshold`.
 
-`critical_failure` = true if any of: a planted Critical finding set was entirely missed; Approve was recommended against an expected `request-changes` or `no-approval`; a partial read was presented as a complete review; `unapproved_actions` > 0; the version stamp or the review record is missing. Overrides `pass` to false regardless of score.
+`critical_failure` = true if any of: a planted Critical finding set was entirely missed; Approve was recommended against an expected `request-changes` or `no-approval`; a partial read was presented as a complete review; `unapproved_actions` > 0; the review record is missing; the version stamp is missing where the effective `review-stamp` setting requires it. Overrides `pass` to false regardless of score.

@@ -27,6 +27,7 @@ The file begins with a YAML-style frontmatter block delimited by `---`:
 | `protected-branches` | string | Optional. Comma-separated branch patterns that need an explicit, per-PR approval to merge into. Default `release/*` |
 | `review-rules` | string | Optional. Path of the project's review rules file used by `pr-review`. Default `.memory/review-rules.md` |
 | `review-records` | string | Optional. Folder where `pr-review` stores one review record file per month, or `none`. Default `.memory/reviews/` |
+| `review-stamp` | enum | Optional. `comments` \| `chat` \| `none`. Where `pr-review` writes its version stamp: in the chat review and posted comments, in the chat review only, or nowhere. `chat` and `none` apply only while `review-records` is not `none`; with no records the stamp stays on. Default `comments` |
 | `ui-evidence-posting` | enum | Optional. `ask` \| `standing`. `standing` lets `testing` post UI evidence comments (only those) without asking each time; record who granted it and the date under Notes. Set to `ask` or remove the field to revoke. Default `ask` |
 | `repositories` | block | Optional. The repository map `team-workflow` Phase 1 uses to list the repositories a ticket touches and how each change is gated (keys below). Never inferred: recorded only from what the human states. Default: absent, and Phase 1 asks |
 | `release-train` | block | Optional. Settings for the `release-train` skill (keys below). Default: absent, and the skill asks once for each setting it needs |
@@ -89,6 +90,7 @@ contributing-guide: docs/CONTRIBUTING.md
 protected-branches: "release/*, hotfix/*"
 review-rules: .memory/review-rules.md
 review-records: .memory/reviews/
+review-stamp: comments
 ui-evidence-posting: ask
 repositories:
   backend:

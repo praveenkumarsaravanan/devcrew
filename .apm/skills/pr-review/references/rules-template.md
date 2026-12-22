@@ -6,7 +6,7 @@ Rules the `pr-review` skill follows in this project. This file is the project's 
 
 **How to use this file**
 
-- Raise `Rules version` by one with every change to this file (a rule added, switched on or off, or reworded). Reviews stamp this number, so results can be compared across rule changes.
+- Raise `Rules version` by one with every change to this file (a rule added, switched on or off, or reworded). Reviews record this number (and stamp it, unless `review-stamp` turns the stamp off), so results can be compared across rule changes.
 - The `Default` column is this project's setting. Change `on` to `off` to switch a rule off, and add a line under "Changes" saying who decided and when.
 - Rules marked `always on` (R1 to R4, R9 and R10) cannot be switched off. They are the approval gate and the safety rules; the skill ignores an `off` on them and says so in the review.
 - New rules go in "Learned rules" with the next free id and the date. Never renumber: reviews cite rules by id.

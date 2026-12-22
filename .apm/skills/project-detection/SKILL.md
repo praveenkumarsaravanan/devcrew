@@ -186,8 +186,9 @@ These fields are optional and used by the `pr-review` skill. Detect them without
 | `protected-branches` | Branch patterns the team treats as release lines (ask only if the user mentions release branches or branch protection) | `release/*` |
 | `review-rules` | Path of the project's review rules file, if one exists | `.memory/review-rules.md` |
 | `review-records` | Folder of monthly review record files, if one exists; `none` when the team keeps no records | `.memory/reviews/` |
+| `review-stamp` | Where the review's version stamp goes: `comments` (chat review and posted comments), `chat` (chat review only) or `none`. Never infer it; store it only when the user states it. `chat` and `none` take effect only while `review-records` is not `none` | `comments` |
 
-Store as: `contributing-guide: <path>`, `protected-branches: "<pattern>[, <pattern>]"`, `review-rules: <path>`, `review-records: <folder> | none`
+Store as: `contributing-guide: <path>`, `protected-branches: "<pattern>[, <pattern>]"`, `review-rules: <path>`, `review-records: <folder> | none`, `review-stamp: comments | chat | none`
 
 ### Step 10: Delivery Configuration (Optional)
 
@@ -255,7 +256,7 @@ After classification, the platform values are used by downstream skills:
 | `tracker` | `/spec-to-issues` to create tasks in the correct system; `pr-review` to read the ticket behind a pull request |
 | `execution` | `team-workflow` Phase 3 to select the implementation strategy |
 | `git-platform` | `project-bootstrap` and `pull-request` for platform-specific operations; `pr-review` to pick the host commands |
-| `contributing-guide`, `protected-branches`, `review-rules`, `review-records` | `pr-review` to check a PR against the repo's rules, guard protected branches, load the project's review rules, and store review records |
+| `contributing-guide`, `protected-branches`, `review-rules`, `review-records`, `review-stamp` | `pr-review` to check a PR against the repo's rules, guard protected branches, load the project's review rules, store review records, and decide where the version stamp goes |
 | AWS platform signals | `aws-application-development`, `/aws-architecture-review`, `/devops-plan`, and `/monitoring-plan` |
 | IaC/image signals | `infrastructure-as-code`, `image-build`, `/iac-review`, `/devops-plan`, and `/release-readiness` |
 | Data feed/mapping signals | `data-ingestion`, `data-mapping-validation`, `operational-feed-runbook`, `/data-ingestion-design`, `/mapping-review`, `/feed-runbook`, and `/data-quality-plan` |

@@ -23,7 +23,7 @@ Review of an existing pull request (or merge request) as a whole: against its ti
 | **Reads the contributing guide** | Yes, at the target head | No | No |
 | **Severity scale** | Critical / Medium / Low | Critical / Warning / Suggestion | Critical / Warning / Suggestion |
 | **Acts on the PR** | Comment, request changes, approve, merge — each only on the human's explicit word for that PR | Never | Never; re-routes to implementation |
-| **Leaves a record** | Version stamp and a review record | No | Phase handoff |
+| **Leaves a record** | A review record, and a version stamp unless the project turns it off | No | Phase handoff |
 
 `pr-review` does not replace the other two: it uses the `code-review` checks and the domain reviewer agents for per-file depth, and converts their findings to its own scale (Critical → Critical; Warning → Medium unless a rule or the rollout makes it Critical; Suggestion → Low).
 
@@ -37,12 +37,13 @@ All optional, in `.project-context.md`; defaults apply when a field is absent.
 | `protected-branches` | `release/*` | Merging into these needs an approval naming the PR and the branch |
 | `review-rules` | `.memory/review-rules.md` | The project's review rules, created from the template on first use |
 | `review-records` | `.memory/reviews/` | One review record file per month; `none` to keep no records |
+| `review-stamp` | `comments` | Where the version stamp goes: `comments` (chat review and posted comments), `chat` (chat review only) or `none`. `chat` and `none` need records kept; with `review-records: none` the stamp stays on |
 
 The rules file lets a team switch rating rules on or off and add its own. The approval and safety rules (R1 to R4, R9, R10) are always on.
 
 ## Measuring reviews
 
-Every review ends with `Reviewed with devcrew pr-review v<x.y.z> · rules <path> v<n>` and a JSON record. With records kept:
+Every review ends with a JSON record and, by default, with `Reviewed with devcrew pr-review v<x.y.z> · rules <path> v<n>`. The record carries the same versions, so the numbers below do not need the stamp; a team that does not want it on PR comments sets `review-stamp: chat` or `none`. With records kept:
 
 ```sh
 python3 <skill-folder>/scripts/review-stats.py --dir .memory/reviews
@@ -61,5 +62,5 @@ No extra MCP servers are required. Optional CLI, REST or MCP setup per host (Git
 | Skill | `.apm/skills/pr-review/SKILL.md` (+ `references/`, `scripts/review-stats.py`) |
 | Agent | `.apm/agents/pr-reviewer.agent.md` |
 | Governance rule | `.apm/instructions/governance.instructions.md`, "Outward Pull Request Actions" |
-| Evals | `evals/scenarios/pr-review/` (PRR-001 to PRR-006), `evals/judges/pr-review-judge.md` |
+| Evals | `evals/scenarios/pr-review/` (PRR-001 to PRR-009), `evals/judges/pr-review-judge.md` |
 | Script tests | `evals/tests/test_review_stats.py` |

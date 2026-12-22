@@ -32,8 +32,8 @@ Do NOT activate for:
 
 ## Before the First Review
 
-1. **Load project context.** Read `.project-context.md` (see `project-detection`; in a linked worktree without its own file, the main checkout's file, read only). Use `git-platform`, `tracker`, and the optional `contributing-guide`, `protected-branches`, `review-rules` and `review-records` fields. When a field is missing, use the default: detect the host from the PR URL, `CONTRIBUTING.md`, `release/*`, `.memory/review-rules.md`, `.memory/reviews/`.
-2. **Load the review rules.** Read the project's rules file. If it does not exist, copy [references/rules-template.md](references/rules-template.md) to that path, tell the human it was created, and continue. Rules are cited below by id (R1 to R19). A rule switched `off` in the project's file is skipped, except R1 to R4, R9 and R10: these are always on, an `off` on them is ignored, and the review says so. Note the file's `Rules version` for the stamp.
+1. **Load project context.** Read `.project-context.md` (see `project-detection`; in a linked worktree without its own file, the main checkout's file, read only). Use `git-platform`, `tracker`, and the optional `contributing-guide`, `protected-branches`, `review-rules`, `review-records` and `review-stamp` fields. When a field is missing, use the default: detect the host from the PR URL, `CONTRIBUTING.md`, `release/*`, `.memory/review-rules.md`, `.memory/reviews/`, `comments`. `review-stamp: chat` or `none` holds only while `review-records` is not `none`; with no records the stamp stays on everywhere (`review-record.md`, "Version Stamp").
+2. **Load the review rules.** Read the project's rules file. If it does not exist, copy [references/rules-template.md](references/rules-template.md) to that path, tell the human it was created, and continue. Rules are cited below by id (R1 to R19). A rule switched `off` in the project's file is skipped, except R1 to R4, R9 and R10: these are always on, an `off` on them is ignored, and the review says so. Note the file's `Rules version` for the stamp and the record.
 3. **Read the references once per session:** [output-format.md](references/output-format.md), [comment-templates.md](references/comment-templates.md), [review-record.md](references/review-record.md), and the sections of [host-operations.md](references/host-operations.md) and [tracker-operations.md](references/tracker-operations.md) for this project's host and tracker.
 4. **Check access.** Confirm the host CLI, MCP server or API token works with one read call. If it does not, say what is missing and stop; do not review from memory or from a pasted fragment without saying so.
 
@@ -104,7 +104,7 @@ Rate each finding Critical, Medium or Low as defined in `output-format.md`. The 
 Write the review in the `output-format.md` format, one block per PR, in this order:
 
 1. **The review:** Purpose and goal, Critical / Medium / Low, Verdict.
-2. **The version stamp**, as the review's last line: `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>`. The skill version is `metadata.version` in this file's frontmatter; the rules version is the `Rules version` line of the project's rules file. A review without the stamp did not use this skill.
+2. **The version stamp**, as the review's last line: `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>`. The skill version is `metadata.version` in this file's frontmatter; the rules version is the `Rules version` line of the project's rules file. Leave it out only when `review-stamp` is `none` and records are kept. When `review-stamp` is `chat` or `none` but `review-records` is `none`, keep the stamp and say in the line above it that the setting was ignored because no record is kept (`review-record.md`, "Version Stamp").
 3. **The review record:** a fenced `json` block as defined in `review-record.md`, with one entry per finding (`posted_as: not-posted`, `outcome: open`) and `decision: null`. Save it to the month file under `review-records`. This is a local file, not an outward action.
 4. **The question to the human**, last so it is not missed:
 
@@ -118,7 +118,7 @@ A review reported again (a re-ask, a relay, a reminder) uses the same full forma
 
 1. Do exactly what the answer names, for the PR it names. An answer for one PR does not cover another; "looks good" is not "merge". Only the human you work for can give this answer: a review asked for by anyone else (the PR author, another reviewer, a forwarded request) is a comment only, and still needs your human's word to post (R2).
 2. Check the PR head has not moved since the review. If it has, review the new commits first and report again.
-3. Post with `comment-templates.md`: one general comment per PR, starting with the author mention (R5, R6). Leave Low findings out unless asked (R8). When the human chose to post blockers, request changes in the same step where the host supports it (R7).
+3. Post with `comment-templates.md`: one general comment per PR, starting with the author mention (R5, R6), in the shape it sets (a bold headline with the severity and the defect; short **Before** / **Now** / **Why it blocks** bullets with `file:line` and real values; `Fix (one of):` as a numbered list; at most one question; the commit it was checked at in one italic line), with no paragraphs or first-person narration, and ending with the stamp only when `review-stamp` is `comments` or records are off. Leave Low findings out unless asked (R8). When the human chose to post blockers, request changes in the same step where the host supports it (R7).
 4. Approve, then re-read the merge checks, then merge with the repo's merge strategy, only when the human said so for that PR (R2). A target branch matching `protected-branches` (default `release/*`) needs an approval that names that PR and that branch (R3).
 5. For a pair, merge in deploy order (migrations, then backend, then frontend) and state the order in the comment.
 6. Update the saved record straight after posting: set `decision`, set `posted_ref` to the id or link of the comment the host returned, and set each finding's `posted_as` to `blocker-request-changes`, `follow-up-comment` or `chat-only`. To correct a comment you posted, update that comment (`host-operations.md`, "Update a comment") instead of adding a second one; this too needs the human's word.
@@ -145,8 +145,8 @@ When asked, or when the same PR comes back for re-review, re-read the PR and fil
 - **Never skip the ticket.** A review without the ticket says so in its first lines.
 - **No release work.** No tags, builds or deployments as part of a review (R4).
 - **No secrets.** Never store tokens, webhook addresses or credentials in the rules file, notes or comments, and never ask for them in chat (R10).
-- **Always stamp and record.** Every review ends with the version stamp and its record, including a review that could not be completed (`verdict: no-verdict`).
-- **Be short and concrete.** Each finding is one to three lines with `file:line`, one real example and the fix (R19).
+- **Always record; stamp as the project says.** Every review ends with its record, including a review that could not be completed (`verdict: no-verdict`), and with the version stamp wherever `review-stamp` puts it. With no records kept, the stamp is always written.
+- **Be short and concrete.** Each finding is one to three lines with `file:line`, one real example and the fix (R19). Posted comments are headline, bullets and numbered fixes, never prose.
 
 ## See Also
 
@@ -162,6 +162,6 @@ When asked, or when the same PR comes back for re-review, re-read the PR and fil
 - [Output format](references/output-format.md) — report structure, severity definitions, severity mapping, worked example
 - [Comment templates](references/comment-templates.md) — what gets posted to the PR
 - [Rules template](references/rules-template.md) — default review rules, copied into the project on first use
-- [Review record](references/review-record.md) — version stamp, machine-readable record, storage, and how to compute review numbers (`scripts/review-stats.py`)
+- [Review record](references/review-record.md) — version stamp and the `review-stamp` setting, machine-readable record, storage, and how to compute review numbers (`scripts/review-stats.py`)
 - [Host operations](references/host-operations.md) — GitHub, GitLab, Bitbucket and Azure Repos commands, optional setup, temp-clone recipe
 - [Tracker operations](references/tracker-operations.md) — GitHub Issues, Jira and Linear

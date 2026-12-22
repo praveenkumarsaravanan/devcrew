@@ -1,10 +1,10 @@
 # Review Record
 
-Every review ends with a version stamp and a machine-readable record. The stamp says which skill and rules produced the review; the record lets a team measure reviews over time: how many, how severe, what was posted, how often the findings were right, and what was missed.
+Every review ends with a machine-readable record and, unless the project switches it off, a version stamp. The stamp says which skill and rules produced the review; the record says the same in its `skill`, `skill_version`, `rules_path` and `rules_version` fields, and lets a team measure reviews over time: how many, how severe, what was posted, how often the findings were right, and what was missed.
 
 ## Version Stamp
 
-The last line of every review, and of every comment posted to a PR:
+By default, the last line of every review and of every comment posted to a PR:
 
 ```
 Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>
@@ -18,7 +18,25 @@ Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-v
 
 Example: `Reviewed with devcrew pr-review v<x.y.z> · rules .memory/review-rules.md v3`, with `<x.y.z>` replaced by the real version.
 
-A review without the stamp did not use this skill.
+### Where the stamp goes: `review-stamp`
+
+`review-stamp` in `.project-context.md` decides where the stamp is written:
+
+| Value | Chat review | Posted comments |
+|-------|-------------|-----------------|
+| `comments` (default) | Stamp | Stamp |
+| `chat` | Stamp | No stamp |
+| `none` | No stamp | No stamp |
+
+`chat` and `none` hold only while records are kept. When `review-records` is `none`, the stamp is the only trace a review leaves, so it is written in the chat review and in every posted comment whatever `review-stamp` says, and the chat review says so in the line above the stamp: `review-stamp: <value> is ignored: review-records is none, so the stamp is the only trace of this review.` That note is not posted.
+
+The record always carries `skill`, `skill_version`, `rules_path` and `rules_version`, whatever `review-stamp` says; measurement reads them from there.
+
+### Telling a review made with this skill
+
+With the stamp on, a review without it did not use this skill. With the stamp off, the record is the proof: a review, or a posted comment, that no record names (by `id`, or by `posted_ref` for a comment) did not use this skill.
+
+When comments carry no stamp, nothing on the PR marks a comment as the skill's. A team that posts as a human account rather than a bot account should check from the PR side now and then: list the review comments that account posted and look for ones whose id or link is in no record's `posted_ref`. Such orphan comments were posted outside the skill, or posted without the record being updated.
 
 ## The Record
 
@@ -74,7 +92,7 @@ One JSON object per review of one PR at one head commit. A pair of PRs gives two
 | `repo`, `pr_number`, `pr_url` | The pull request. `pr_url` is the URL as the host returned it, or `null` when it is not known; never build or guess one. |
 | `ticket` | Ticket key, or `null` when none was found. |
 | `target_branch`, `target_head`, `pr_head` | What the review was read against. |
-| `skill`, `skill_version`, `rules_path`, `rules_version` | The same values as the stamp. |
+| `skill`, `skill_version`, `rules_path`, `rules_version` | The same values as the stamp. Always written, also when `review-stamp` leaves the stamp out. |
 | `verdict` | `approve`, `request-changes`, or `no-verdict` (the review could not be completed). |
 | `unread` | Files, ticket parts or attachments that could not be read. Empty when everything was read. |
 | `decision` | `null` until the human answers. Then `{"date": "YYYY-MM-DD", "choice": "<choice>", "note": "<optional>"}` with `choice` one of `post-blockers-request-changes`, `comments-only`, `approve`, `approve-merge`, `nothing`. |
@@ -127,7 +145,7 @@ Names or handles of people, secrets, tokens, customer data, or text copied from 
 | 9. Learn | Add a `missed` entry, with `rule_added` when a rule was written. |
 | 10. Outcomes | Set `outcome` and `outcome_ref` on posted findings. |
 
-In chat, the record is shown as a fenced `json` block directly after the stamp line, each time it is created or changed. It is not posted to the PR.
+In chat, the record is shown as a fenced `json` block directly after the stamp line (directly after the Verdict when `review-stamp` is `none`), each time it is created or changed. It is not posted to the PR.
 
 ## Where Records Are Stored
 
@@ -148,7 +166,7 @@ One file per month, named by the review's date, in the folder set by `review-rec
 
 - Append a new record to `reviews`; create the folder and the file when they do not exist.
 - Update a record in place, found by its `id`. Never delete one.
-- Commit the files with the project so the team shares one history. A team that prefers not to keep records sets `review-records: none`; the stamp and the in-chat record are still written.
+- Commit the files with the project so the team shares one history. A team that prefers not to keep records sets `review-records: none`; the in-chat record is still shown, and the stamp is written in chat and in posted comments whatever `review-stamp` says (see "Where the stamp goes").
 - Writing a record is a local file change, not an outward action; it needs no approval.
 
 ## Computing the Basic Numbers

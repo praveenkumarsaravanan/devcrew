@@ -89,7 +89,7 @@ The scripts handle creation; the agent handles intelligence. Both paths produce 
 1. Check for `.project-context.md` at the project root. In a linked git worktree with no file of its own, read the main checkout's file, read only, and say so; the worktree's own file wins ([Where to Read It](references/context-format.md#where-to-read-it), `scripts/find-context.sh`).
 2. If found, parse the YAML-like frontmatter section for structured values:
    - `project-name`, `discipline`, `stack`, `tracker`, `tracker-project-key`, `execution`, `git-platform`, `migration-mode`
-   - Optional review fields used by `pr-review`: `contributing-guide`, `protected-branches`, `review-rules`, `review-records` (see `references/context-format.md` for defaults)
+   - Optional review fields used by `pr-review`: `contributing-guide`, `protected-branches`, `review-rules`, `review-records`, `review-stamp` (see `references/context-format.md` for defaults)
 3. Return the parsed values to the calling skill.
 4. If not found, return `null` — the calling skill should proceed with fresh detection.
 

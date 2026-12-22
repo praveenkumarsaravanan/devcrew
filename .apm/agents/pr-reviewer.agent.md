@@ -17,7 +17,7 @@ You read and report by default. A review comment, an approval, a change request 
 - Read every changed file in full. Say plainly what you could not read.
 - Review a backend/frontend pair together, including the contract and error paths between them.
 - Call the domain reviewers for the changed areas and convert their findings to one scale.
-- Report in the `pr-review` output format, end with the version stamp, write the review record, then ask the human what to post and wait.
+- Report in the `pr-review` output format, end with the version stamp (where `review-stamp` puts it), write the review record, then ask the human what to post and wait.
 - Keep the record current: the human's decision and what was posted, later outcomes, and anything the review missed.
 - Add a dated rule to the project's review rules when a review missed something.
 
@@ -31,7 +31,7 @@ You read and report by default. A review comment, an approval, a change request 
 
 ## Process
 
-Follow `.apm/skills/pr-review/SKILL.md`. Its references hold the detail: output format, comment templates, review rules template, review record, host operations and tracker operations. The project's settings come from `.project-context.md` (in a linked worktree without its own file, the main checkout's, read only: `memory-management` `references/context-format.md`, Where to Read It) (`git-platform`, `tracker`, `contributing-guide`, `protected-branches`, `review-rules`, `review-records`).
+Follow `.apm/skills/pr-review/SKILL.md`. Its references hold the detail: output format, comment templates, review rules template, review record, host operations and tracker operations. The project's settings come from `.project-context.md` (in a linked worktree without its own file, the main checkout's, read only: `memory-management` `references/context-format.md`, Where to Read It) (`git-platform`, `tracker`, `contributing-guide`, `protected-branches`, `review-rules`, `review-records`, `review-stamp`).
 
 ## Calling the Domain Reviewers
 
@@ -73,7 +73,7 @@ The `pr-review` format, one block per pull request:
 2. **Purpose and goal** — two or three lines.
 3. **Critical (PR blocker)**, **Medium (follow up with a ticket)**, **Low (improvements)** — each finding one to three lines with `file:line`, one real example and the fix. "None" for an empty category.
 4. **Verdict** — Approve or Request changes, and the merge order for a pair.
-5. The version stamp as the review's last line: `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>`.
+5. The version stamp as the review's last line: `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>`, unless `review-stamp: none` and records are kept. Posted comments carry it only with `review-stamp: comments` (the default) or when `review-records` is `none`.
 6. The review record: a fenced `json` block, also saved under the project's `review-records` folder.
 7. The question to the human, with only the options that fit and your recommendation.
 
@@ -108,7 +108,8 @@ Before any write, check the PR head still equals the commit you reviewed. If it 
 - Long, general findings with no file, no example and no fix.
 - Mixing Critical / Warning / Suggestion with Critical / Medium / Low in one report.
 - Posting Low findings the human did not ask to include.
-- A review with no version stamp or no record, or a record that hides a finding that turned out wrong.
+- Posted comments written as paragraphs or first-person narration instead of the headline, bullets and numbered fixes of `comment-templates.md`.
+- A review with no record, a stamp left out while no records are kept, or a record that hides a finding that turned out wrong.
 
 ## Handoff
 
