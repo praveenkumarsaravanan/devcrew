@@ -39,7 +39,17 @@ info "Deploying to global user scope (targets: $TARGETS)..."
 # Name this checkout as the package: with no package argument `apm install -g`
 # only reinstalls what ~/.apm/apm.yml already lists, and fails on a machine
 # that has never had a global install ("No ~/.apm/apm.yml found").
-apm install -g "$PROJECT_ROOT" --target "$TARGETS" ${FORCE_ARGS[@]+"${FORCE_ARGS[@]}"}
+if ! apm install -g "$PROJECT_ROOT" --target "$TARGETS" ${FORCE_ARGS[@]+"${FORCE_ARGS[@]}"}; then
+  echo ""
+  warn "APM refused the global install; it left your home folder as it was."
+  echo "  If it names files that conflict with a DevCrew file:"
+  echo "    - yours:  rename them, then run this again;"
+  echo "    - from an earlier DevCrew install:  remove that install first"
+  echo "        apm uninstall -g praveenkumarsaravanan/devcrew"
+  echo "      (with the APM release that installed it), or overwrite them with"
+  echo "        DEVCREW_FORCE=1 apm run install-global"
+  exit 1
+fi
 
 # The edit-guard hooks are their own package (packages/devcrew-hooks), limited
 # to the harnesses that take Claude-format hooks. APM 1.0 deploys it as a
