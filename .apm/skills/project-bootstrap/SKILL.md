@@ -26,7 +26,7 @@ Do NOT activate for:
 
 Invoke the `/constitution` prompt to collect project metadata and generate `.project-context.md` and `.memory.md`. This establishes the project's identity, platform configuration, and governance.
 
-If `.project-context.md` already exists (re-running bootstrap), load existing values and let the user confirm or update.
+If `.project-context.md` already exists (re-running bootstrap; in a linked worktree without its own file, the main checkout's, read only: `memory-management` `references/context-format.md`, Where to Read It), load existing values and let the user confirm or update.
 
 ### Step 2: Initialize Git Repository
 

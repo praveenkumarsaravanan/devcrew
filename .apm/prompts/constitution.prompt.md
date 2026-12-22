@@ -37,5 +37,5 @@ Set up a project's standards, governance, and persistent context. This is the pr
 ## Notes
 
 - This prompt is idempotent. Running it again updates existing values without losing manually-added notes.
-- If `.project-context.md` already exists, load its values as defaults and let the user confirm or change them.
+- If `.project-context.md` already exists, load its values as defaults and let the user confirm or change them. In a linked worktree without its own file, load the main checkout's file as defaults, read only, say so, and ask whether changes belong in the main checkout or in a file for this worktree (`memory-management` `references/context-format.md`, Where to Read It).
 - The `project-bootstrap` skill calls this prompt as its first step when scaffolding a new project.

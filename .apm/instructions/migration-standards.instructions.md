@@ -5,7 +5,7 @@ applyTo: "**/*.{ts,tsx,js,jsx,java,go,py,rs,sql,yml,yaml,json,html,css,scss}"
 
 # Migration Standards
 
-> **This instruction is active only when `migration-mode: true` is set in `.project-context.md`.** When migration is complete, the team sets `migration-mode: false` and this instruction deactivates — full `coding-standards` enforcement takes over.
+> **This instruction is active only when `migration-mode: true` is set in `.project-context.md`** (in a linked worktree without its own file, the main checkout's, read only: `memory-management` `references/context-format.md`, Where to Read It). When migration is complete, the team sets `migration-mode: false` and this instruction deactivates — full `coding-standards` enforcement takes over.
 
 ## Core Principle
 

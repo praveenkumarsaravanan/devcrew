@@ -10,13 +10,17 @@ set -euo pipefail
 #   none           no file to read (prints "none" alone)
 #
 # A file in the working tree itself always wins. The main checkout is the
-# directory above the common git directory, and only when that directory is
-# named .git (a bare repository has no main checkout to read from).
+# directory above the common git directory, only when that directory is named
+# .git and is not a bare repository (a bare repository, even one at
+# <dir>/.git, has no main checkout to read from).
+#
+# Exit status: 0 whenever it prints a result, including "none"; non-zero only
+# when git itself fails unexpectedly.
 
 CONTEXT_FILE=".project-context.md"
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-  sed -n '4,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '4,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
   exit 0
 fi
 
@@ -34,7 +38,8 @@ fi
 git_dir=$(cd "$(git rev-parse --git-dir)" && pwd -P)
 common_dir=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)
 
-if [[ "$git_dir" != "$common_dir" && "$(basename "$common_dir")" == ".git" ]]; then
+if [[ "$git_dir" != "$common_dir" && "$(basename "$common_dir")" == ".git" \
+      && "$(git --git-dir="$common_dir" rev-parse --is-bare-repository)" != "true" ]]; then
   main_checkout=$(dirname "$common_dir")
   if [[ -f "$main_checkout/$CONTEXT_FILE" ]]; then
     echo "main-checkout $main_checkout/$CONTEXT_FILE"

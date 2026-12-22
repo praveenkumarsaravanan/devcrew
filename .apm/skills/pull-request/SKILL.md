@@ -38,7 +38,7 @@ Exact commands per platform are in [platform-commands.md](references/platform-co
 
 1. **The user names a base** (e.g., "create a PR against `release/2.0`").
 2. **An *open* PR already exists for the current branch** — reuse its base (see the state table below).
-3. **A configured target** — a base/target branch recorded in `.project-context.md` (Team Conventions) or in the repository's contributing guide.
+3. **A configured target** — a base/target branch recorded in `.project-context.md` (Team Conventions; read as in Platform above) or in the repository's contributing guide.
 4. **The repository's default branch**, detected — never assumed:
 
 ```bash

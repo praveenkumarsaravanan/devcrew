@@ -43,13 +43,14 @@ mkdir -p "$WORK/wt/sub/dir"
 out=$(cd "$WORK/wt/sub/dir" && "$FIND")
 check "worktree subdirectory fallback" "main-checkout $main/.project-context.md" "$out"
 
-# 4. The fallback is read only: the main checkout's file is unchanged.
-check "main checkout file unchanged" "standing" "$(field ui-evidence-posting "$main/.project-context.md")"
-
-# 4b. Bootstrapping in the worktree does not create a file that shadows it.
+# 4. Read only: bootstrapping in the worktree neither creates a file that
+#    shadows the main checkout's nor changes the main checkout's file.
+sum() { shasum -a 256 "$1" | cut -d' ' -f1; }
+before=$(sum "$main/.project-context.md")
 INIT="$REPO_ROOT/.apm/skills/memory-management/scripts/init-context.sh"
 (cd "$WORK/wt" && bash "$INIT" --yes >/dev/null 2>&1 </dev/null)
 check "init-context skips in worktree" "no" "$([[ -f "$WORK/wt/.project-context.md" ]] && echo yes || echo no)"
+check "main checkout file unchanged" "$before" "$(sum "$main/.project-context.md")"
 
 # 5. A file in the worktree itself wins.
 printf -- '---\nui-evidence-posting: ask\n---\n' > "$WORK/wt/.project-context.md"
@@ -63,7 +64,16 @@ rm "$main/.project-context.md"
 out=$(cd "$WORK/wt" && "$FIND")
 check "no file anywhere" "none" "$out"
 
-# 7. Outside git: only the current directory counts.
+# 7. A bare repository at <dir>/.git has no main checkout to read from.
+bare="$WORK/bareproj"
+git init -q --bare "$bare/.git"
+git -C "$main" push -q "$bare/.git" HEAD:refs/heads/trunk
+printf -- '---\nui-evidence-posting: standing\n---\n' > "$bare/.project-context.md"
+git --git-dir="$bare/.git" worktree add -q "$WORK/bare-wt" trunk
+out=$(cd "$WORK/bare-wt" && "$FIND")
+check "bare repository has no main checkout" "none" "$out"
+
+# 8. Outside git: only the current directory counts.
 mkdir -p "$WORK/plain"
 out=$(cd "$WORK/plain" && GIT_CEILING_DIRECTORIES="$WORK" "$FIND")
 check "outside git" "none" "$out"

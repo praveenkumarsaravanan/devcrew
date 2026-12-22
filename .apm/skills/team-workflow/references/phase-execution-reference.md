@@ -22,7 +22,7 @@ Full features:
 
 ### Repositories and Gating
 
-Before any plan, for standard changes and full features alike, list every repository the ticket touches and how each change in it is gated, then confirm the list with the human. Do not plan, design or branch until the human confirms it. A ticket that touches one repository still gets the list, one row long, so the human can say whether something is missing.
+Before any plan, for standard changes and full features alike, list every repository the ticket touches and how each change in it is gated, then confirm the list with the human. End the message by asking the human to confirm or correct the whole list, every row and gate, not only the open questions; answers to the questions alone are not a confirmation. Do not plan, design or branch until the human confirms it. When the ticket touches one repository and nothing gates the change, a one-line confirmation replaces the table ("Only `<repository>`; no flag, configuration, migration or deploy-order dependency. Correct?"), so the human can still say whether something is missing.
 
 Build the list from the ticket, the `repositories` map in `.project-context.md` (see `memory-management` `references/context-format.md`) and the code itself. The map is project knowledge: never guess a repository name, an owner or a deploy order. When the ticket names a component that is not in the map, or there is no map, ask which repository owns it and offer to record the answer in `.project-context.md`.
 
