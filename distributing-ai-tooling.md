@@ -89,8 +89,9 @@ DevCrew is an APM package. Everything lives in a single `.apm/` directory -- the
     monitoring-plan.prompt.md
     adr.prompt.md
     dependency-audit.prompt.md
-  hooks/            # Event-driven automation
-    edit-guards.json
+packages/
+  devcrew-hooks/    # Event-driven automation (its own APM package)
+    .apm/hooks/edit-guards.json
 apm.yml             # Package manifest
 apm-policy.yml      # Governance policy
 .mcp.json           # MCP server definitions

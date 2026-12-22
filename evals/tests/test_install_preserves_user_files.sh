@@ -140,7 +140,7 @@ mkdir -p "$PROJECT"
 cat > "$PROJECT/apm.yml" <<EOF
 name: consumer
 version: "1.0.0"
-target: [copilot, cursor, claude, codex]
+targets: [copilot, cursor, claude, codex]
 dependencies:
   apm:
     - path: $WORK/devcrew

@@ -256,56 +256,69 @@ apm compile
 
 ## Part 5: Hooks
 
-Hooks are JSON configuration files that trigger agent actions on specific events. They live under `.apm/hooks/`.
+Hooks are JSON files that make the harness run a prompt or a command on an event. APM reads them from a package's `.apm/hooks/` folder and translates them for each target.
 
 ### File Structure
 
+DevCrew's hooks are their own package, so APM can limit them to the harnesses that take them (see `packages/devcrew-hooks/README.md`):
+
 ```
-.apm/hooks/
-└── edit-guards.json
+packages/devcrew-hooks/
+├── apm.yml                      # targets: [claude, copilot]
+└── .apm/hooks/
+    └── edit-guards.json
 ```
 
 ### Format
 
+Write hooks in the format APM 1.0 documents, which is Claude Code's: PascalCase event names, each holding matcher groups, each group holding its handlers.
+
 ```json
 {
-  "version": 1,
   "hooks": {
-    "afterFileEdit": [
+    "PostToolUse": [
       {
-        "name": "hook-name",
-        "type": "prompt",
-        "prompt": "What the agent should do when triggered",
-        "matchers": {
-          "filePattern": "\\.(ts|js|py)$"
-        }
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "hook-name: What to check. Respond {\"ok\": true} when there is nothing to report, otherwise {\"ok\": false, \"reason\": \"...\"}."
+          }
+        ]
       }
     ]
   }
 }
 ```
 
+- A matcher group takes only `matcher` and `hooks`. A handler takes `type` (`prompt` or `command`) and the matching `prompt` or `command` string. There is no `name` field and no `matchers` object; APM 1.0 refuses a hook file that has them. Start the prompt with the hook's name instead.
+- `matcher` is a `|`-separated list of Claude Code tool names (`Edit|Write`, `Bash`). APM translates plain names for other harnesses (`Edit|Write` becomes Copilot's `edit|str_replace_editor|apply_patch|create`) and skips a group whose names a harness does not have. Put a harness-specific tool such as `NotebookEdit` in its own group so the rest still deploys.
+- There is no file-pattern matcher. To limit a hook to some files, say so in the prompt ("Only run if the edited file path ends in .ts …; otherwise respond {\"ok\": true}").
+
 ### Available Hook Events
 
-| Event | Fires when | Cursor | Codex |
-|---|---|---|---|
-| `afterFileEdit` | A file matching the pattern is edited | Yes (prompt) | No¹ |
-| `preToolUse` | Before a tool is executed (can block the action) | Yes (prompt) | No¹ |
+| Event | Fires when | Claude Code | Copilot | Cursor | Codex |
+|---|---|---|---|---|---|
+| `PreToolUse` | Before a matching tool runs (can block it) | Yes | Yes | Through its Claude import¹ | No² |
+| `PostToolUse` | After a matching tool ran | Yes | Yes | Through its Claude import¹ | No² |
 
-¹ Codex uses PascalCase command hooks (`PreToolUse`) with `type: "command"`, not prompt hooks. DevCrew deploys Codex hooks via `scripts/setup-codex-hooks.sh` after `apm install --target codex`. Run `apm run postinstall` to apply both Cursor prompts and Codex hooks.
+¹ APM 1.0 refuses to give one package's hooks to both `cursor` and `claude`: Cursor imports Claude Code hooks from `.claude/settings.json`, so a second copy in `.cursor/hooks.json` would run twice. The hooks package therefore targets `claude` and `copilot` only.
+
+² Codex takes command hooks only (`type: "command"`). DevCrew deploys its Codex secret-write guard with `scripts/setup-codex-hooks.sh`, run by `apm run postinstall` and `apm run install-global`.
 
 ### Writing Guidelines
 
-- Each hook must have a `name`, `type`, and `prompt` (Cursor/Claude prompt hooks).
-- Use `matchers` to scope hooks narrowly. Broad patterns (e.g., `.*`) waste tokens on irrelevant files.
-- Use `preToolUse` hooks sparingly — they add latency to every matching tool call.
-- Keep prompts concise. The hook prompt loads into context on every trigger.
+- Use Claude Code event names only (`PreToolUse`, `PostToolUse`, …). An event with no Claude Code name, such as Cursor's `afterFileEdit`, fails the install for the `claude` target.
+- Scope the matcher narrowly. A hook on every tool call wastes tokens and adds latency.
+- Use `PreToolUse` hooks sparingly — they run before every matching tool call.
+- Keep prompts concise, and have them return `{"ok": true}` quickly for files they do not apply to.
+- Do not add hooks to the root `.apm/hooks/`: that would send them to `cursor` and `claude` together and APM 1.0 would refuse the install.
 
 ### Validate
 
 ```bash
 bash .apm/skills/apm-authoring/scripts/validate.sh --hooks
-apm compile
+apm install
 ```
 
 ---

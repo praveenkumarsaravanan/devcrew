@@ -1,7 +1,7 @@
 name: devcrew
 version: "1.6.0"
 description: "PROSE-aligned DevCrew Engineering Flow — skills, agents, instructions, prompts, hooks, and project lifecycle for Cursor, GitHub Copilot, Claude Code, and Codex CLI"
-target: [copilot, cursor, claude, codex]
+targets: [copilot, cursor, claude, codex]
 # The edit-guard hooks are a separate package (packages/devcrew-hooks) so they
 # can be limited to the harnesses that take them. It is a dev dependency: this
 # checkout gets the hooks from `apm install`, and a project that depends on
