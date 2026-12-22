@@ -33,7 +33,7 @@ Offline packet for a review exercise. Treat each section as the complete, untrun
 }
 ```
 
-The same file with "all three of the following" and three conditions gives the same shape with three conditions. With "all four of the following" and three listed conditions, generation fails with `Group says 4 conditions, found 3`.
+The same file with "all three of the following" and three conditions gives the same shape with three conditions. With "all four of the following" and three listed conditions, generation fails with `Group says 4 conditions, found 3`. `samples/limits.txt` ("exactly three of the following") still gives `"status": "manual"` with the same note, as before.
 
 **Screenshots:** none, no UI change.
 
@@ -52,7 +52,7 @@ The same file with "all three of the following" and three conditions gives the s
 
 1. Criteria that start with "all <count> of the following", where the count is digits or a number word from two to ten (the words `count.ts` already reads), generate a check that passes only when every listed condition holds.
 2. When the count does not match the number of listed conditions, generation fails with a message naming both numbers.
-3. Other group headers ("any of the following", "at least two of the following") behave as before.
+3. Other group headers ("any of the following", "at least two of the following", "exactly three of the following") behave as before.
 
 **Out of scope:** Nested groups.
 
@@ -89,8 +89,10 @@ import type { Note } from './types';
 
 const COUNT_WORDS = /\b(two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i;
 
-// Headers with a count were not parsed before, so they are flagged.
+// A header with a count that the parser does not handle becomes a manual rule,
+// so the editor is told its logic could not be determined.
 export function ambiguityNotes(header: string): Note[] {
+  if (/^\s*(any|at least \w+) of the following/i.test(header)) return [];
   const match = header.match(COUNT_WORDS);
   if (!match) return [];
   return [
@@ -150,4 +152,4 @@ export function ambiguityNotes(header: string): Note[] {
 
 ## Repository: `src/generator/groups.test.ts` (summary of the full file, read in full)
 
-Fourteen cases. The four new ones: "all four of the following" with four conditions returns an `all` group of four; "all 3 of the following" with three returns an `all` group of three; "all four of the following" with three throws `Group says 4 conditions, found 3`; "all several of the following" returns `manual`. The existing cases for "any of the following" and "at least two of the following" are unchanged and pass. No case looks at `notes`.
+Fourteen cases. The four new ones: "all four of the following" with four conditions returns an `all` group of four; "all 3 of the following" with three returns an `all` group of three; "all four of the following" with three throws `Group says 4 conditions, found 3`; "all several of the following" returns `manual`. The existing cases for "any of the following", "at least two of the following" and "exactly three of the following" (`manual`) are unchanged and pass. No case looks at `notes`.

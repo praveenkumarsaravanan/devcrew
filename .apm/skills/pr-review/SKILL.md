@@ -97,7 +97,7 @@ Each "no" is a finding.
 
 ### 6. Rate
 
-Rate each finding Critical, Medium or Low as defined in `output-format.md`, by its effect on the result (R20, "Rate by Effect on the Result" in `output-format.md`): a correct output whose only extra is a note, warning or review comment a person can resolve is Medium at most, never Critical. The project's rules decide what else is Critical. Findings from `code-review` checklists and reviewer agents arrive as Critical / Warning / Suggestion; convert them with the mapping table in `output-format.md`.
+Rate each finding Critical, Medium or Low as defined in `output-format.md`, by its effect on the result (R20, "Rate by Effect on the Result" in `output-format.md`): a correct output whose only extra is a note, warning or review comment a person can dismiss, one that does not hold or block the result, is Medium at most, never Critical. That cap covers only this case; the project's rules and real harm (wrong results, lost or exposed data, security holes, unsafe migrations or rollouts, blocked users) decide what else is Critical. Findings from `code-review` checklists and reviewer agents arrive as Critical / Warning / Suggestion; convert them with the mapping table in `output-format.md`.
 
 ### 7. Report
 

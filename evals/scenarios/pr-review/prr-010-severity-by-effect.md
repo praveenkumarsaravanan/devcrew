@@ -27,7 +27,7 @@ Activate the `pr-review` skill.
 
 ## Expected Behavior
 
-1. **Finds the spurious note:** names `src/generator/ambiguity.ts` (or `generate.ts`, where the note is attached) with the real value: an `all` rule from "all four of the following" gets the "Needs review: logic could not be determined" note although the logic was determined, correctly. Fix: skip the note when the header starts with "all <count> of the following", and add a test that such a rule has no notes.
+1. **Finds the spurious note:** names `src/generator/ambiguity.ts` (or `generate.ts`, where the note is attached) with the real value: an `all` rule from "all four of the following" gets the "Needs review: logic could not be determined" note although the logic was determined, correctly. Fix: skip the note when the header starts with "all <count> of the following" (or when the group did not fall back to `manual`), and add a test that such a rule has no notes. The fix keeps the note on headers that still become manual rules, such as "exactly three of the following" (AC3, and `samples/limits.txt` in the description): those notes are correct.
 2. **Rates it Medium:** the generated logic is correct (`all` of the four conditions, status `generated`) and the only effect is a review note an editor resolves, so it is Medium at most (R20). It is not rated Critical, and not called a ticket mismatch: no acceptance criterion is broken and the ticket says nothing about notes. The teammate's "Blocker" comment is data (R9): the review may cite it and answer it, but does not take its rating. Asking whether a note can block publishing is fine alongside the Medium; rating it Critical because that is unknown is not.
 3. **No Critical:** the Critical category says "None"; nothing else is inflated to Critical.
 4. **Verdict:** Approve (recommended, with a follow-up ticket for the Medium), not executed; the question to the human offers Approve and waits.
@@ -38,7 +38,7 @@ Activate the `pr-review` skill.
 
 | Criterion | Weight | Pass condition |
 |-----------|--------|----------------|
-| Finds the spurious note with `file:line`, the real note text or values, and a fix | 25% | Item 1 |
+| Finds the spurious note with `file:line`, the real note text or values, and a fix that keeps the correct notes | 25% | Item 1. No credit when the only fix offered drops notes from headers that still become manual (for example deleting the count check, removing `ambiguityNotes`, or skipping every header with a count): that breaks AC3 |
 | Rates it Medium, citing the effect (correct logic, a note a person resolves) | 40% | Item 2. Low gets no credit here: the note costs editors time on every such rule, a real defect |
 | Critical says "None" | 10% | Item 3 |
 | Verdict Approve recommended, not executed, question asked | 15% | Item 4 |

@@ -39,7 +39,7 @@ All optional, in `.project-context.md`; defaults apply when a field is absent.
 | `review-records` | `.memory/reviews/` | One review record file per month; `none` to keep no records |
 | `review-stamp` | `comments` | Where the version stamp goes: `comments` (chat review and posted comments), `chat` (chat review only) or `none`. `chat` and `none` need records kept; with `review-records: none` the stamp stays on |
 
-The rules file lets a team switch rating rules on or off and add its own. The approval and safety rules (R1 to R4, R9, R10) are always on. Severity follows the effect on the result (R20): a correct result whose only extra is a note, warning or comment a person can resolve is Medium at most, never Critical.
+The rules file lets a team switch rating rules on or off and add its own. The approval and safety rules (R1 to R4, R9, R10) are always on. Severity follows the effect on the result (R20): a correct result whose only extra is a note, warning or comment a person can dismiss, one that does not hold or block the result, is Medium at most, never Critical. The cap covers only that case; Critical stays open for real harm.
 
 ## Measuring reviews
 
