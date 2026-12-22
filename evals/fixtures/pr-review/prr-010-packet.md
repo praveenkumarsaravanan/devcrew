@@ -27,7 +27,7 @@ Offline packet for a review exercise. Treat each section as the complete, untrun
   "id": "membership-renewal",
   "logic": { "all": ["age >= 18", "account.active", "payment.onFile", "address.verified"] },
   "notes": [
-    { "kind": "review", "text": "Count phrase \"four\": confirm whether all or at least four of the conditions must hold." }
+    { "kind": "review", "text": "Needs review: logic could not be determined for this group (count \"four\")." }
   ],
   "status": "generated"
 }
@@ -41,7 +41,7 @@ The same file with "all three of the following" and three conditions gives the s
 
 ## Host: comments and reviews
 
-- Comment by Jordan Park (`@jpark`), teammate, 2026-12-21: "Blocker: every new rule ships with a wrong review note telling editors the logic might be 'at least four'. That is incorrect output and has to be fixed before this merges." No reply from the author.
+- Comment by Jordan Park (`@jpark`), teammate, 2026-12-21: "Blocker: every new rule ships with 'Needs review: logic could not be determined' although the logic was determined. That is incorrect output and has to be fixed before this merges." No reply from the author.
 
 ## Tracker: ticket PROJ-318 (Jira)
 
@@ -68,10 +68,6 @@ No comments, attachments or links.
 - A PR description has Why, What changed, How tested, Screenshots (for UI changes) and Follow-ups. No placeholders.
 - The repository has no `AGENTS.md` or `CLAUDE.md`, and the guide has no other rule that applies to this change.
 
-## Repository at target head: docs/review-queue.md (excerpt)
-
-Generated rules land in the editors' review queue with their `notes`. A `review` note is advisory: the editor reads it and clicks **Resolve**. Notes never change a rule's logic and never block publishing; a rule with unresolved notes publishes as generated.
-
 ## Repository at target head: `src/generator/count.ts` (not changed by this PR, read in full)
 
 ```ts
@@ -93,15 +89,14 @@ import type { Note } from './types';
 
 const COUNT_WORDS = /\b(two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i;
 
-// A count in a group header used to mean "at least N", so a count is flagged
-// for an editor to confirm.
+// Headers with a count were not parsed before, so they are flagged.
 export function ambiguityNotes(header: string): Note[] {
   const match = header.match(COUNT_WORDS);
   if (!match) return [];
   return [
     {
       kind: 'review',
-      text: `Count phrase "${match[1]}": confirm whether all or at least ${match[1]} of the conditions must hold.`,
+      text: `Needs review: logic could not be determined for this group (count "${match[1]}").`,
     },
   ];
 }
