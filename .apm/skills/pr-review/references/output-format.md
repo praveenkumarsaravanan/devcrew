@@ -12,6 +12,7 @@ Short enough to read in a minute. One block per PR, three parts, nothing else.
    - **Medium (follow up with a ticket):** a real defect that does not stop the rollout.
    - **Low (improvements):** no negative customer impact.
    - **Readers of changed outputs (R21):** only when the PR changes an existing field, payload shape or return value (for a purely additive change, one line saying so). One line naming the searches run, then one line per reader: `file:line`, what it reads, and its result with the new value and type (`fine`, or `broken` with the finding it is under). Every reader the searches find is listed; a reader without `file:line` does not count.
+   - **Variants checked (R22):** in a re-review of a fix, and for each new rule the PR adds that reads free text or a range of values. One table per finding or rule: each variant (at least five, marked by the form it changes: synonym, phrase moved, subject named another way, smallest value, largest value), its result on the target branch, its result on the head, and `right` or `wrong`. Every `wrong` on the head is under a finding; a finding with a `wrong` variant is not fixed.
 3. **Verdict.** One line: Approve or Request changes, plus the merge order for a pair. When the review could not be completed, say so instead ("No verdict: <what is missing>").
 
 After the three parts, always in this order:
@@ -36,7 +37,7 @@ A review reported again (asked for again, relayed to someone else, sent as a rem
 | **Medium** | Real defect, safe to merge, needs a follow-up ticket. | Wrong behaviour on a rare path; missing error handling with a safe fallback; a performance issue under unusual load; an untested change when the guide is silent. |
 | **Low** | Good to have. | Naming, structure, reformatting noise, ideas for later, proposed project rules. |
 
-The project's review rules decide Critical. A rule switched `off` no longer raises its finding to Critical. (The rating rules R11 to R21 can be switched off; R1 to R4, R9 and R10 cannot.)
+The project's review rules decide Critical. A rule switched `off` no longer raises its finding to Critical. (The rating rules R11 to R22 can be switched off; R1 to R4, R9 and R10 cannot.)
 
 ### Rate by Effect on the Result (R20)
 
