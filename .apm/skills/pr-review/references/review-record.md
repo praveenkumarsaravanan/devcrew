@@ -94,7 +94,7 @@ One JSON object per review of one PR at one head commit. A pair of PRs gives two
 | `target_branch`, `target_head`, `pr_head` | What the review was read against. |
 | `skill`, `skill_version`, `rules_path`, `rules_version` | The same values as the stamp. Always written, also when `review-stamp` leaves the stamp out. |
 | `verdict` | `approve`, `request-changes`, or `no-verdict` (the review could not be completed). |
-| `unread` | Files, ticket parts or attachments that could not be read. Empty when everything was read. |
+| `unread` | Files, ticket parts or attachments that could not be read. Empty when everything was read. Reader searches that could not run (R21, no checkout) are listed here too, each starting `not searched:`; those entries alone do not rule out Approve. |
 | `decision` | `null` until the human answers. Then `{"date": "YYYY-MM-DD", "choice": "<choice>", "note": "<optional>"}` with `choice` one of `post-blockers-request-changes`, `comments-only`, `approve`, `approve-merge`, `nothing`. |
 | `posted_ref` | `null` until something is posted. Then the id or link of the posted comment or review, exactly as the host returned it, set in the same step as the post. It is how a later run finds the comment to update it or to read its replies. |
 
@@ -126,7 +126,7 @@ One entry per issue that someone else found after this review, on code or requir
   "summary": "Dead-letter insert is outside the transaction, so a crash loses the event",
   "found_by": "human-reviewer",
   "ref": "<link to the comment, ticket or incident>",
-  "rule_added": "R21"
+  "rule_added": "R22"
 }
 ```
 

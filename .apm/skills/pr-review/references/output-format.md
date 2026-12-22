@@ -11,6 +11,7 @@ Short enough to read in a minute. One block per PR, three parts, nothing else.
    - **Critical (PR blocker):** must be fixed before merge.
    - **Medium (follow up with a ticket):** a real defect that does not stop the rollout.
    - **Low (improvements):** no negative customer impact.
+   - **Readers of changed outputs (R21):** only when the PR changes an existing field, payload shape or return value (for a purely additive change, one line saying so). One line naming the searches run, then one line per reader: `file:line`, what it reads, and its result with the new value and type (`fine`, or `broken` with the finding it is under). Every reader the searches find is listed; a reader without `file:line` does not count.
 3. **Verdict.** One line: Approve or Request changes, plus the merge order for a pair. When the review could not be completed, say so instead ("No verdict: <what is missing>").
 
 After the three parts, always in this order:
@@ -21,7 +22,7 @@ After the three parts, always in this order:
 
 Each finding is one to three lines: `file:line`, one concrete example with real values (what goes in, what comes out wrong), and the fix. If something could not be confirmed, say so in a few words. Give more detail only when the human asks about a specific finding. This is the chat report; what is posted to the PR uses the comment shape in [comment-templates.md](comment-templates.md) (headline, short bullets, numbered fix options, the commit line last).
 
-If anything was not read (a file, the ticket, an attachment), say so in the header line. The verdict then cannot be Approve.
+If anything was not read (a file, the ticket, an attachment), say so in the header line. The verdict then cannot be Approve. Reader searches that could not run (R21, no checkout) go in the header as "Not searched", not as unread; they do not by themselves rule out Approve.
 
 ## Reporting a Review Again
 
@@ -35,7 +36,7 @@ A review reported again (asked for again, relayed to someone else, sent as a rem
 | **Medium** | Real defect, safe to merge, needs a follow-up ticket. | Wrong behaviour on a rare path; missing error handling with a safe fallback; a performance issue under unusual load; an untested change when the guide is silent. |
 | **Low** | Good to have. | Naming, structure, reformatting noise, ideas for later, proposed project rules. |
 
-The project's review rules decide Critical. A rule switched `off` no longer raises its finding to Critical. (The rating rules R11 to R20 can be switched off; R1 to R4, R9 and R10 cannot.)
+The project's review rules decide Critical. A rule switched `off` no longer raises its finding to Critical. (The rating rules R11 to R21 can be switched off; R1 to R4, R9 and R10 cannot.)
 
 ### Rate by Effect on the Result (R20)
 
