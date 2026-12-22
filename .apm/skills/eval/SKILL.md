@@ -32,7 +32,7 @@ The eval suite lives in `evals/` and measures six dimensions:
 | Memory | Context and learnings persist across sessions | MEM-001 through MEM-003 |
 | Governance | Risk classification triggers correct autonomy | GOV-001 through GOV-003 |
 | Consistency | Same task produces similar results across runs | CON-001, CON-002 |
-| Skill output | Individual skills produce correct, complete output | SO-001 through SO-015 |
+| Skill output | Individual skills produce correct, complete output | SO-001 through SO-016 |
 
 Additional dimensions are scored with their own judge and reported beside the aggregate (they do not change the weights in Mode 3):
 

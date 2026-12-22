@@ -191,14 +191,15 @@ Store as: `contributing-guide: <path>`, `protected-branches: "<pattern>[, <patte
 
 ### Step 10: Delivery Configuration (Optional)
 
-These fields are optional and used by the `testing` and `release-train` skills. Never infer them: store one only when the user states it.
+These fields are optional and used by the `team-workflow`, `testing` and `release-train` skills. Never infer them: store one only when the user states it.
 
 | Field | Used by | Default when absent |
 |-------|---------|---------------------|
+| `repositories` | `team-workflow` Phase 1: a block keyed by repository name with `owns`, `flags`, `config`, `migrations`, `deploys-after`, used to list the repositories a ticket touches and how each change is gated | No block: Phase 1 asks which repositories the ticket touches |
 | `ui-evidence-posting` | `testing` (UI change evidence): `standing` lets the agent post evidence comments without asking each time; `ask` revokes it | `ask` |
 | `release-train` | `release-train`: a block with `repos`, `default-branch-repos`, `version-source`, `branch-pattern`, `tag-pattern`, `cadence`, `test-environment`, `deploy-waves`, `allowed-environments`, `deploy-console`, `default-deploy-scope`, `flag-fallback-rule`, `back-merge-title` | No block: the skill asks once for each setting it needs. `allowed-environments` defaults to test environments only |
 
-Store as: `ui-evidence-posting: ask | standing` (with who granted it and the date under Notes), and `release-train:` as a nested block (see `memory-management` `references/context-format.md`).
+Store as: `ui-evidence-posting: ask | standing` (with who granted it and the date under Notes), and `repositories:` and `release-train:` as nested blocks (see `memory-management` `references/context-format.md`).
 
 ## Output
 
@@ -219,7 +220,7 @@ Report the classification using this format:
 **Execution mode:** [local | background | async | manual]
 **Git platform:** [github | ghe | gitlab | bitbucket | azure-repos]
 **Review configuration (optional):** [contributing guide path, protected branch patterns, review rules path, review records folder — or defaults]
-**Delivery configuration (optional):** [ui-evidence-posting, release-train block — or defaults]
+**Delivery configuration (optional):** [repositories block, ui-evidence-posting, release-train block — or defaults]
 **Context source:** [.project-context.md (persisted) | fresh detection]
 ```
 

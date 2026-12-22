@@ -346,7 +346,7 @@ Quality gate for the package itself. See [evals/README.md](../evals/README.md).
 | Regulated data | No PII in logs, synthetic fixtures, audit |
 | Release evidence | High-risk bundles, IaC rollback |
 | Release train | Scheduled run only proposes, failed wave stops, next tag and deploy list, back-merge left open (RT-001 to RT-004) |
-| Skill output | SO-001 through SO-015 per-skill scenarios |
+| Skill output | SO-001 through SO-016 per-skill scenarios |
 | Council | Chair routing brief |
 | Triage | Data-lifecycle tracing, artifact-first, no red-herring root cause |
 | PR review | Ticket mismatch, untested change, truncated diff, no posting without approval, version stamp and review record |

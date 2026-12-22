@@ -22,11 +22,24 @@ The file begins with a YAML-style frontmatter block delimited by `---`:
 | `review-rules` | string | Optional. Path of the project's review rules file used by `pr-review`. Default `.memory/review-rules.md` |
 | `review-records` | string | Optional. Folder where `pr-review` stores one review record file per month, or `none`. Default `.memory/reviews/` |
 | `ui-evidence-posting` | enum | Optional. `ask` \| `standing`. `standing` lets `testing` post UI evidence comments (only those) without asking each time; record who granted it and the date under Notes. Set to `ask` or remove the field to revoke. Default `ask` |
+| `repositories` | block | Optional. The repository map `team-workflow` Phase 1 uses to list the repositories a ticket touches and how each change is gated (keys below). Never inferred: recorded only from what the human states. Default: absent, and Phase 1 asks |
 | `release-train` | block | Optional. Settings for the `release-train` skill (keys below). Default: absent, and the skill asks once for each setting it needs |
 | `created` | ISO date | When this file was first created |
 | `last-updated` | ISO date | When this file was last modified |
 
 The four optional review fields may be left out; `pr-review` then uses the defaults. Never drop them when rewriting the file.
+
+### `repositories` block keys
+
+One entry per repository, keyed by its name:
+
+| Key | Description | Default |
+|-----|-------------|---------|
+| `owns` | What the repository owns (services, pages, jobs, schemas) | none, ask |
+| `flags` | Where its feature flags live and who turns them on | none |
+| `config` | Where its per-environment configuration and secrets live | none |
+| `migrations` | How its schema migrations and backfills run, and who runs them | none |
+| `deploys-after` | Repositories that must deploy before it when a change spans both | none |
 
 ### `release-train` block keys
 
@@ -71,6 +84,14 @@ protected-branches: "release/*, hotfix/*"
 review-rules: .memory/review-rules.md
 review-records: .memory/reviews/
 ui-evidence-posting: ask
+repositories:
+  backend:
+    owns: "orders API, inventory API, database schema"
+    flags: "flag service, product owner turns them on"
+    migrations: "run by the pipeline before the app deploys"
+  frontend:
+    owns: "customer web app"
+    deploys-after: [backend]
 release-train:
   repos: ["example-org/backend", "example-org/frontend"]
   default-branch-repos: ["example-org/infra"]

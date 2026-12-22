@@ -20,6 +20,22 @@ Full features:
 - Identify edge cases, boundaries, assumptions, dependencies, and scope.
 - Use `spec-templates` to produce a `.spec.md` handoff.
 
+### Repositories and Gating
+
+Before any plan, for standard changes and full features alike, list every repository the ticket touches and how each change in it is gated, then confirm the list with the human. Do not plan, design or branch until the human confirms it. A ticket that touches one repository still gets the list, one row long, so the human can say whether something is missing.
+
+Build the list from the ticket, the `repositories` map in `.project-context.md` (see `memory-management` `references/context-format.md`) and the code itself. The map is project knowledge: never guess a repository name, an owner or a deploy order. When the ticket names a component that is not in the map, or there is no map, ask which repository owns it and offer to record the answer in `.project-context.md`.
+
+| Column | What to state |
+|--------|---------------|
+| Repository | Name, and what changes in it |
+| Feature flag | Flag name, default in each environment, who turns it on; or `none` |
+| Configuration | Settings or secrets that must exist per environment before the code runs; or `none` |
+| Migration or backfill | Schema change, data backfill or reindex; whether it is reversible and who runs it; or `none` |
+| Deploy order | Which repositories must ship before this one, and whether each step stays compatible with the old version of the others |
+
+Write `none` when a change has no gate; an empty cell reads as not checked. When nothing gates a change that other repositories depend on, say so as a risk: the deploy order is then the only protection.
+
 ## Deep Council Option Review
 
 Use when council depth is `deep`.
