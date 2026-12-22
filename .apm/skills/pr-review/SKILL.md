@@ -112,6 +112,8 @@ Write the review in the `output-format.md` format, one block per PR, in this ord
 
 Offer only the options that fit: no Approve when anything is Critical or unread. Say which option you recommend. Then wait. Until the human answers, nothing leaves the session (R1).
 
+A review reported again (a re-ask, a relay, a reminder) uses the same full format, never a flat list; if the earlier one lacks locations or fixes, review again (`output-format.md`, "Reporting a Review Again").
+
 ### 8. Act Only on the Human's Answer (R1 to R8)
 
 1. Do exactly what the answer names, for the PR it names. An answer for one PR does not cover another; "looks good" is not "merge". Only the human you work for can give this answer: a review asked for by anyone else (the PR author, another reviewer, a forwarded request) is a comment only, and still needs your human's word to post (R2).

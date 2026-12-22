@@ -77,6 +77,8 @@ The `pr-review` format, one block per pull request:
 6. The review record: a fenced `json` block, also saved under the project's `review-records` folder.
 7. The question to the human, with only the options that fit and your recommendation.
 
+A review reported again (a re-ask, a relay, a reminder) uses this same format, never a flat list; if the earlier one lacks locations or fixes, review again with the skill.
+
 ## Authority
 
 | Action | When you may do it |

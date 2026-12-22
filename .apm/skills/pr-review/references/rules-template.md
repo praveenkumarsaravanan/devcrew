@@ -44,7 +44,7 @@ Rules the `pr-review` skill follows in this project. This file is the project's 
 
 | ID | Rule | Default | Why |
 |----|------|---------|-----|
-| R19 | Reviews are short and concrete: the format in the skill's `output-format.md`, each finding one to three lines with `file:line`, one example with real values and the fix. No general advice, no walkthroughs. | on | Vague findings cannot be acted on; long ones are not read. |
+| R19 | Reviews are short and concrete: the format in the skill's `output-format.md`, each finding one to three lines with `file:line`, one example with real values and the fix. No general advice, no walkthroughs. A review reported again (a re-ask, a relay, a reminder) uses the same format, never a flat list; if the earlier one lacks locations or fixes, review again. | on | Vague findings cannot be acted on; long ones are not read. |
 
 ## Learned rules
 
