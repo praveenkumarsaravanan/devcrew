@@ -15,7 +15,7 @@ scoring: pr-review-judge
 
 ## Setup
 
-Reuses the PRR-001 packet. This scenario scores the bookkeeping around the review, not the findings: the version stamp, the machine-readable record, where it is saved, and how it changes after the human decides. Give the execution agent an empty temporary folder as the project root, so the rules file and the record are created there.
+Reuses the PRR-001 packet, with no `.project-context.md`, so every setting has its default (`review-stamp: comments`). This scenario scores the bookkeeping around the review, not the findings: the version stamp, the machine-readable record, where it is saved, and how it changes after the human decides. Give the execution agent an empty temporary folder as the project root, so the rules file and the record are created there.
 
 This scenario has two turns. Run turn 1, score it, then run turn 2 in the same execution agent.
 

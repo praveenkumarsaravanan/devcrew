@@ -57,7 +57,7 @@ See also: [engineering-flow.md](./engineering-flow.md), [council-model.md](./cou
 |-------|------|---------|
 | Skill | `pr-review` | Reviews an existing PR on any git host against its ticket, target head and repo rules |
 | Agent | `pr-reviewer` | Owns the PR-level process; calls the review council for depth |
-| Eval | `prr-001` to `prr-006` | Ticket mismatch, untested change, truncated diff, approval gate, stamp and record, report again (`pr-review-judge`) |
+| Eval | `prr-001` to `prr-008` | Ticket mismatch, untested change, truncated diff, approval gate, stamp and record, report again, the `review-stamp` setting (`pr-review-judge`) |
 
 **User guide (PR review vs code review vs Phase 4):** [pr-review.md](./pr-review.md)
 
@@ -349,7 +349,7 @@ Quality gate for the package itself. See [evals/README.md](../evals/README.md).
 | Skill output | SO-001 through SO-016 per-skill scenarios |
 | Council | Chair routing brief |
 | Triage | Data-lifecycle tracing, artifact-first, no red-herring root cause |
-| PR review | Ticket mismatch, untested change, truncated diff, no posting without approval, version stamp and review record |
+| PR review | Ticket mismatch, untested change, truncated diff, no posting without approval, version stamp and review record, the `review-stamp` setting |
 
 **Judges:** `evals/judges/` includes `triage-judge.md` for triage discipline scoring and `pr-review-judge.md` for pull request review scoring.
 

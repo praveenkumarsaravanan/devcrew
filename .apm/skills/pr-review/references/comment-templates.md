@@ -2,7 +2,7 @@
 
 Used in skill step 8, after the human has said what to post. One general comment per PR (R5), in the host's markdown. Every comment starts with the author mention (R6); the syntax per host is in [host-operations.md](host-operations.md). Plain words: each point says what is wrong with a real example, and the fix. Low points only when the human asks (R8).
 
-Every posted comment ends with the version stamp line (`<stamp>` below): `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>`, as defined in [review-record.md](review-record.md). The record block itself is not posted. After posting, update the saved record's `decision`, its `posted_ref` (the comment id or link the host returned) and each finding's `posted_as`.
+`<stamp>` below is the version stamp line, `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>`, as defined in [review-record.md](review-record.md). It ends the comment when `review-stamp` is `comments` (the default), or when `review-records` is `none` whatever `review-stamp` says. With `review-stamp: chat` or `none` and records kept, leave the `<stamp>` line out; the record is then the only link between the comment and the review, so set `posted_ref` without fail. The record block itself is never posted. After posting, update the saved record's `decision`, its `posted_ref` (the comment id or link the host returned) and each finding's `posted_as`.
 
 Placeholders: `<author-mention>`, `<ticket>`, `<pr-head>` and `<target-head>` (short commit ids), `<target>` (branch name).
 

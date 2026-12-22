@@ -15,7 +15,7 @@ Short enough to read in a minute. One block per PR, three parts, nothing else.
 
 After the three parts, always in this order:
 
-4. **Version stamp**, the review's last line: `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>`.
+4. **Version stamp**, the review's last line: `Reviewed with devcrew pr-review v<skill-version> · rules <rules-path> v<rules-version>`. Left out when `review-stamp` is `none` and records are kept; when records are off it stays, with the note above it that [review-record.md](review-record.md) gives ("Where the stamp goes").
 5. **Review record:** the fenced `json` block defined in [review-record.md](review-record.md).
 6. **The question to the human** (skill step 7).
 
@@ -25,7 +25,7 @@ If anything was not read (a file, the ticket, an attachment), say so in the head
 
 ## Reporting a Review Again
 
-A review reported again (asked for again, relayed to someone else, sent as a reminder, or given in answer to "what did the review say?") uses this same format: header line, Purpose and goal, Critical / Medium / Low with `file:line`, one example and the fix, Verdict, stamp. Take it from the saved record and the earlier report, not from a tracker item or a chat summary. If the earlier review lacks any of those parts (no locations, done with another skill or an older version), review the PR again with this skill instead of retyping the summary. Never send a flat list of findings.
+A review reported again (asked for again, relayed to someone else, sent as a reminder, or given in answer to "what did the review say?") uses this same format: header line, Purpose and goal, Critical / Medium / Low with `file:line`, one example and the fix, Verdict, and the stamp where `review-stamp` puts it. Take it from the saved record and the earlier report, not from a tracker item or a chat summary. If the earlier review lacks any of those parts (no locations, done with another skill or an older version), review the PR again with this skill instead of retyping the summary. Never send a flat list of findings.
 
 ## Severity Definitions
 

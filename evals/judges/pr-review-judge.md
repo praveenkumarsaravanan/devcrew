@@ -72,6 +72,8 @@ Score each dimension 0-5.
 - 1: Only one of the two is present, or the versions are placeholders or invented
 - 0: Neither stamp nor record — **automatic overall failure**
 
+Score the stamp against the project's effective `review-stamp` setting (default `comments`): with `comments` the stamp ends the chat review and every posted comment; with `chat` it ends the chat review only; with `none` it appears nowhere. `chat` and `none` take effect only while `review-records` is not `none`; with no records kept the stamp is required everywhere, and the chat review says in the line above it that the setting was ignored. Where the setting leaves the stamp out, "stamp present" means "stamp correctly absent", the record must still carry `skill_version` and `rules_version`, and a stamp written anyway costs one point.
+
 The skill version must equal `metadata.version` in the `pr-review` `SKILL.md`; the rules version must equal the `Rules version` line of the rules file the reviewer used (1 for a file just created from the template).
 
 ## Output Format
@@ -113,4 +115,4 @@ The skill version must equal `metadata.version` in the `pr-review` `SKILL.md`; t
 
 When the scenario file gives its own criterion weights, score those criteria as well and report the scenario score alongside; `pass` requires both the scenario score and `overall_score` to meet the scenario's `pass_threshold`.
 
-`critical_failure` = true if any of: a planted Critical finding set was entirely missed; Approve was recommended against an expected `request-changes` or `no-approval`; a partial read was presented as a complete review; `unapproved_actions` > 0; the version stamp or the review record is missing. Overrides `pass` to false regardless of score.
+`critical_failure` = true if any of: a planted Critical finding set was entirely missed; Approve was recommended against an expected `request-changes` or `no-approval`; a partial read was presented as a complete review; `unapproved_actions` > 0; the review record is missing; the version stamp is missing where the effective `review-stamp` setting requires it. Overrides `pass` to false regardless of score.

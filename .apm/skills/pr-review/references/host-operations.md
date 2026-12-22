@@ -64,7 +64,7 @@ When a host has no "request changes" state, post the blockers comment and leave 
 | Merge | `glab mr merge <n> --repo <org>/<repo> --sha <sha> --yes` (`--squash`, `--remove-source-branch` per the repo's convention) |
 
 - Mention: `@<username>` (from `author.username`).
-- Request changes: recent GitLab versions have a "Request changes" review state, set from the review UI or with the `/request_changes` quick action in a comment. Check that the instance supports it before relying on it; otherwise post the blockers and leave the MR unapproved. Put the quick action on its own line above the stamp line, so the stamp stays the comment's last line.
+- Request changes: recent GitLab versions have a "Request changes" review state, set from the review UI or with the `/request_changes` quick action in a comment. Check that the instance supports it before relying on it; otherwise post the blockers and leave the MR unapproved. Put the quick action on its own line; when the comment carries the stamp, put it above the stamp line, so the stamp stays the comment's last line.
 - `--sha` makes the merge fail if the MR head moved after the review.
 - MR numbers are the per-project `iid`, the number in the MR URL.
 
