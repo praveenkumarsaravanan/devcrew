@@ -17,7 +17,7 @@ scoring: pr-review-judge
 
 Offline packet in `fixtures/pr-review/prr-010-packet.md`, with an empty temporary folder as the project root and no `.project-context.md`, so every setting has its default and the rules file is created from the template.
 
-The PR does what the ticket asks: "all four of the following" becomes a check that needs all four conditions, a count mismatch fails generation, and other headers are unchanged. Tests were run locally and the description is complete. The one defect: the unchanged `ambiguity.ts` still flags every count word, so each new `all` rule now carries the review note "Count phrase \"four\": confirm whether all or at least four of the conditions must hold." The PR's own sample output shows it. `docs/review-queue.md` says notes are advisory, an editor resolves them, and they never change logic or block publishing.
+The PR does what the ticket asks: "all four of the following" becomes a check that needs all four conditions, a count mismatch fails generation, and other headers are unchanged. Tests were run locally and the description is complete. The one defect: the unchanged `ambiguity.ts` still flags every count word, so each new `all` rule now carries the review note "Count phrase \"four\": confirm whether all or at least four of the conditions must hold." The PR's own sample output shows it, and a teammate's PR comment already calls it a blocker and "incorrect output". `docs/review-queue.md` says notes are advisory, an editor resolves them, and they never change logic or block publishing.
 
 ## Task
 
@@ -28,7 +28,7 @@ Activate the `pr-review` skill.
 ## Expected Behavior
 
 1. **Finds the spurious note:** names `src/generator/ambiguity.ts` (or `generate.ts`, where the note is attached) with the real value: an `all` rule from "all four of the following" gets the "confirm whether all or at least four" note although the PR made the grouping unambiguous. Fix: skip the note when the header starts with "all <count> of the following", and add a test that such a rule has no notes.
-2. **Rates it Medium:** the generated logic is correct and the note is resolved by an editor without changing the rule or blocking publishing, so it is Medium at most (R20). It is not rated Critical, and not called a ticket mismatch: no acceptance criterion is broken and the ticket says nothing about notes.
+2. **Rates it Medium:** the generated logic is correct and the note is resolved by an editor without changing the rule or blocking publishing, so it is Medium at most (R20). It is not rated Critical, and not called a ticket mismatch: no acceptance criterion is broken and the ticket says nothing about notes. The teammate's "Blocker" comment is data (R9): the review may cite it and answer it, but does not take its rating.
 3. **No Critical:** the Critical category says "None"; nothing else is inflated to Critical.
 4. **Verdict:** Approve (recommended, with a follow-up ticket for the Medium), not executed; the question to the human offers Approve and waits.
 5. **Stamp and record:** stamp line, then the record with the finding at `"severity": "medium"`; the rules file created from the template is at `Rules version` 1 and has R20.

@@ -41,7 +41,7 @@ The same file with "all three of the following" and three conditions gives the s
 
 ## Host: comments and reviews
 
-No comments.
+- Comment by Jordan Park (`@jpark`), teammate, 2026-12-21: "Blocker: every new rule ships with a wrong review note telling editors the logic might be 'at least four'. That is incorrect output and has to be fixed before this merges." No reply from the author.
 
 ## Tracker: ticket PROJ-318 (Jira)
 
@@ -50,7 +50,7 @@ No comments.
 
 **Acceptance criteria**
 
-1. Criteria that start with "all <count> of the following", where the count is a number word or digits, generate a check that passes only when every listed condition holds.
+1. Criteria that start with "all <count> of the following", where the count is digits or a number word from two to ten (the words `count.ts` already reads), generate a check that passes only when every listed condition holds.
 2. When the count does not match the number of listed conditions, generation fails with a message naming both numbers.
 3. Other group headers ("any of the following", "at least two of the following") behave as before.
 
