@@ -107,6 +107,7 @@ Print the created branch name and confirm the user is on the correct base branch
 - **Use kebab-case for the description.** No underscores, camelCase, or spaces.
 - **Keep it short.** Branch names over 60 characters cause issues with some tools.
 - **Branch from the correct base.** Default to the repository's detected default branch unless the user or `.project-context.md` specifies otherwise. Do not assume `main` or `trunk`.
+- **Every repository from its own latest base.** When a change spans several repositories, fetch and branch each one from its own latest default branch, in its own worktree, so no repository is planned or tested against a stale checkout.
 - **Check for existing branches.** Before creating, run `git branch -a | grep <ticket>` to avoid duplicates.
 
 ## See Also

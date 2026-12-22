@@ -89,6 +89,7 @@ See also: [engineering-flow.md](./engineering-flow.md), [council-model.md](./cou
 | `pull-request` | PR creation with ticket validation |
 | `git-release-tag` | Version bump, tag, GitHub release |
 | `code-review` | Structured review of a diff or files with severity levels |
+| `architecture-review` | Review a design proposal: problem, asserted vs verified, cons by consequence, simplest alternatives, verdict first |
 | `pr-review` | Full pull request review on any git host — ticket, target head, repo rules, human-approved actions, versioned review records |
 | `testing` | Add tests outside full workflow |
 | `debugging` | Systematic error investigation (dev/staging) |
@@ -138,6 +139,7 @@ See also: [engineering-flow.md](./engineering-flow.md), [council-model.md](./cou
 | `fhir-health-interop` | FHIR / HL7 IGs, HL7 AI bundles (`ai.zip`), NPM validation, SMART on FHIR |
 | `regulated-data-handling` | PII / PHI classification, redaction, audit, retention |
 | `release-evidence` | Evidence bundles for medium / high-risk releases |
+| `release-train` | Recurring multi-repo release: cut and sync, test-environment deploy waves, tags and what they need deployed, back-merge PRs — every write after a yes to an exact list |
 
 **Source:** `.apm/skills/<name>/SKILL.md`
 
@@ -343,7 +345,8 @@ Quality gate for the package itself. See [evals/README.md](../evals/README.md).
 | Contracts | OpenAPI compatibility, webhook versioning |
 | Regulated data | No PII in logs, synthetic fixtures, audit |
 | Release evidence | High-risk bundles, IaC rollback |
-| Skill output | SO-001 through SO-013 per-skill scenarios |
+| Release train | Scheduled run only proposes, failed wave stops, next tag and deploy list, back-merge left open (RT-001 to RT-004) |
+| Skill output | SO-001 through SO-015 per-skill scenarios |
 | Council | Chair routing brief |
 | Triage | Data-lifecycle tracing, artifact-first, no red-herring root cause |
 | PR review | Ticket mismatch, untested change, truncated diff, no posting without approval, version stamp and review record |

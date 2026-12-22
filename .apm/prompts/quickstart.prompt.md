@@ -62,6 +62,8 @@ For tasks that have a dedicated skill, use it directly instead of Engineering Fl
 | Open a pull request | `pull-request` | Skill |
 | Write or update documentation | `documentation` | Skill |
 | Tag and release a new version | `git-release-tag` | Skill |
+| Run a recurring product release (cut, QA deploy, tags, back-merge) | `release-train` | Skill |
+| Review a design proposal someone wrote | `architecture-review` | Skill |
 | Create or edit APM artifacts | `apm-authoring` | Skill |
 | Check Java/Spring Boot standards | `java-standards` | Skill |
 | Check React/TypeScript standards | `react-standards` | Skill |

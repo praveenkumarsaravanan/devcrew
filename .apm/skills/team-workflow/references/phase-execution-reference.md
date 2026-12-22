@@ -4,6 +4,8 @@ This reference preserves detailed execution guidance for DevCrew Engineering Flo
 
 ## Phase 1: Requirements
 
+Read the ticket first: when a ticket is given, read all of it before anything else: description, acceptance criteria, comments, attachments, linked issues and pages, and the parent or epic. Report the gaps and the plan before any design or code.
+
 Standard changes:
 
 - Restate the task in 2-3 sentences.
@@ -56,6 +58,8 @@ Required checks:
 - Recommendation includes risks and revisit criteria.
 
 ## Phase 3: Implementation
+
+Where the work starts: a new branch from the latest base, in its own worktree, with every related repository also on its latest base (`branch-creation`). When the story already has a worktree or workspace, continue there instead of starting another.
 
 Execution mode:
 
@@ -131,4 +135,6 @@ Quality checks:
 - Test code follows existing conventions.
 - Application bugs route back to Phase 3.
 - Test quality issues can be retried internally, capped at 2 cycles.
+
+UI changes: a change with a user interface also gets end-to-end evidence (a local run on a non-production stage with made-up data, screenshots and a short video checked for real data), as the `testing` skill describes in its `references/ui-change-evidence.md`.
 

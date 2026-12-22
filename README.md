@@ -12,7 +12,7 @@ Codex receives skills, agents, hooks, MCP, and compiled instructions (`AGENTS.md
 
 ### What's Included
 
-**33 skills**, **20 agents**, **27 prompts**, **10 instructions**, hooks, MCP servers, spec templates, and eval scenarios — compiled from `.apm/` for Cursor, Copilot, Claude, and Codex.
+**35 skills**, **20 agents**, **27 prompts**, **10 instructions**, hooks, MCP servers, spec templates, and eval scenarios — compiled from `.apm/` for Cursor, Copilot, Claude, and Codex.
 
 **Authoritative catalog:** [docs/devcrew-index.md](docs/devcrew-index.md)
 

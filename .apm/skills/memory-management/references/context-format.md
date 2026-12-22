@@ -21,10 +21,28 @@ The file begins with a YAML-style frontmatter block delimited by `---`:
 | `protected-branches` | string | Optional. Comma-separated branch patterns that need an explicit, per-PR approval to merge into. Default `release/*` |
 | `review-rules` | string | Optional. Path of the project's review rules file used by `pr-review`. Default `.memory/review-rules.md` |
 | `review-records` | string | Optional. Folder where `pr-review` stores one review record file per month, or `none`. Default `.memory/reviews/` |
+| `ui-evidence-posting` | enum | Optional. `ask` \| `standing`. `standing` lets `testing` post UI evidence comments (only those) without asking each time; record who granted it and the date under Notes. Set to `ask` or remove the field to revoke. Default `ask` |
+| `release-train` | block | Optional. Settings for the `release-train` skill (keys below). Default: absent, and the skill asks once for each setting it needs |
 | `created` | ISO date | When this file was first created |
 | `last-updated` | ISO date | When this file was last modified |
 
 The four optional review fields may be left out; `pr-review` then uses the defaults. Never drop them when rewriting the file.
+
+### `release-train` block keys
+
+| Key | Description | Default |
+|-----|-------------|---------|
+| `repos` | Release repos, each with whether it gets a release branch, tags and a back-merge | none, ask |
+| `default-branch-repos` | Repos whose build always deploys the default branch | none |
+| `version-source` | `sprint`, `calendar` or a version file path | none, ask |
+| `branch-pattern` / `tag-pattern` | For example `release/<version>.0` and `v<version>.<n>` | none, ask |
+| `cadence` | Cut day and time, production day, skipped cycles | none, ask |
+| `test-environment` / `deploy-waves` | The test environment and the ordered waves | none, ask |
+| `allowed-environments` | Environments the agent may start | test environments only |
+| `deploy-console` | The CI dashboard and how it is reached (API, CLI, signed-in browser) | none, ask |
+| `default-deploy-scope` | The console's whole-repository option, or units per repo | none, ask |
+| `flag-fallback-rule` | The team's feature-flag rule before production | none |
+| `back-merge-title` | Title of the back-merge pull request, and the fallback branch | none, ask |
 
 ## Free-Form Sections
 
@@ -52,6 +70,15 @@ contributing-guide: docs/CONTRIBUTING.md
 protected-branches: "release/*, hotfix/*"
 review-rules: .memory/review-rules.md
 review-records: .memory/reviews/
+ui-evidence-posting: ask
+release-train:
+  repos: ["example-org/backend", "example-org/frontend"]
+  default-branch-repos: ["example-org/infra"]
+  version-source: sprint
+  branch-pattern: "release/<version>.0"
+  tag-pattern: "v<version>.<n>"
+  test-environment: qa
+  allowed-environments: [qa]
 created: 2025-11-10
 last-updated: 2026-03-18
 ---

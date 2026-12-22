@@ -100,6 +100,7 @@ Return:
 ## See Also
 
 - **`release-manager`** - Go/no-go decisions and release coordination.
+- **`release-train`** - Carrying out a recurring release: branch cut and sync, test-environment deploy waves, tags and what they need deployed, back-merge pull requests.
 - **`devops-engineer`** - Deployment strategy, IaC/image evidence, and rollback planning.
 - **`sre`** - Monitoring, SLOs, alerts, runbooks, and incident readiness.
 - **`infrastructure-as-code`** - Plan, state, drift, secret, and rollback evidence.
